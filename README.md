@@ -15,9 +15,9 @@
 | 1 | **两个架构都能完成完整构建。** C、C++20、Rust（含 crates.io 依赖）、manylinux wheel（含 `auditwheel repair` 与非白名单库 graft）全部通过 | [§7](report.md#7-工具链实测)、图 6 |
 | 2 | **「binfmt_misc 是全局资源」这句话需要按内核版本分段。** 自 **v6.7** 起它按 user namespace 归属；v5.18–v6.6 的 `fs/binfmt_misc.c` 内 `current_user_ns` 出现次数恒为 0 | [§4.1](report.md#41-per-user-namespace-语义落在-v67)、图 3 |
 | 3 | **查找会回退父命名空间——但只回退到「第一个非 NULL 的实例」为止。** 「不回退父 ns」是流行的误解，我们自己也曾这样推断 | [§4.2](report.md#42-查找找的是非-null不是非空)、图 1 |
-| 4 | **失效的真正机制是遮蔽。** 容器 user namespace 内**任何一次挂载**（哪怕不注册任何 handler）都会留下一个永不释放的空实例，使宿主注册从此不可见 | [§5.2](report.md#e06一次挂载就够了不需要注册任何东西) |
-| 5 | **在 rootless Docker 上不要执行 `docker run --privileged tonistiigi/binfmt --install ...`。** 它自报成功，容器退出后同一守护进程即报 `"emulators": null`，把可用环境变成不可用环境 | [§5.3](report.md#e07社区标准命令的净效果是把可用变成不可用) |
-| 6 | **遮蔽的寿命等于 user namespace 的寿命。** 重启 rootless dockerd 即可恢复 | [§5.4](report.md#e08遮蔽的寿命等于-user-namespace-的寿命) |
+| 4 | **失效的真正机制是遮蔽。** 容器 user namespace 内**任何一次挂载**（哪怕不注册任何 handler）都会留下一个永不释放的空实例，使宿主注册从此不可见 | [§5.2](report.md#52-e06一次挂载就够了不需要注册任何东西) |
+| 5 | **在 rootless Docker 上不要执行 `docker run --privileged tonistiigi/binfmt --install ...`。** 它自报成功，容器退出后同一守护进程即报 `"emulators": null`，把可用环境变成不可用环境 | [§5.3](report.md#53-e07社区标准命令的净效果是把可用变成不可用) |
+| 6 | **遮蔽的寿命等于 user namespace 的寿命。** 重启 rootless dockerd 即可恢复 | [§5.4](report.md#54-e08遮蔽的寿命等于-user-namespace-的寿命) |
 | 7 | **有 root 就装宿主包，没 root 才用 keeper。** 宿主装包在干净 namespace 上本来就够用；keeper 用于无宿主 root 或不便重启 dockerd 的情形 | [§6](report.md#6-两条可用路径与选择依据)、图 8 |
 | 8 | **显式调用 qemu 当解释器这条绕路不能用于编译。** QEMU 把 guest 的 `execve` 直接交给宿主内核，第一次 fork+exec 就断 | [§4.3](report.md#43-qemu-user-不会为-guest-elf-重新拉起自己) |
 | 9 | **两个架构的差距不在能不能编译，而在生态。** 官方 pypa 无 loongarch64 镜像、Docker 官方镜像无一覆盖 loong64、cibuildwheel 上游不支持（而 auditwheel 支持） | [§8](report.md#8-生态可得性)、图 7 |
@@ -71,6 +71,7 @@ scripts/
   analyze.py                    raw/ → derived/
   plot.py                       derived/ → figures/
   verify.py                     正文 × derived/ 的 192 条断言核对
+  check_rendered.py             抓 GitHub 渲染结果核对锚点与图片（发布后手动跑）
 CLAUDE.md                       工作约定 + Code Review Rules
 AGENTS.md                       → CLAUDE.md 的符号链接（同一份约定，不在两处维护）
 REVIEW.md                       本仓库自身的评审规则

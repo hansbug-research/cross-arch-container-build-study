@@ -4,3 +4,4 @@ round,scope,blocking_findings,nit_findings,notes
 3,"干净副本从零复现（git ls-files 导出后跑离线三步）",0,0,"analyze 重算的 derived/ 与提交内容逐字一致；plot 出 8 张图；verify 192/192；全部脚本语法通过"
 4,"verify.py 抓出的证据缺口",1,0,"阻塞：aarch64 侧 Rust 产物的 ELF 架构判据从未真正执行过（rust:1-slim 无 file 命令），而正文表格已写出该结论。改用只依赖 od 的 e_machine 读取器并重跑，记为 corrections C10"
 5,"表述精度",1,0,"阻塞：「42 个 emulator」把 7 个别名符号链接算作独立 emulator。拆成入口 42 / 别名 7 / 实际 35 并加断言核对三者关系"
+6,"线上渲染核对（抓 GitHub 渲染结果）",1,0,"阻塞：README 指向 report.md 三个小节的锚点全部失效——GitHub 生成锚点时会把标题编号计入（`### 5.2 E06：…` → `52-e06…`），本地预览看不出来。已修，并把这项检查固化为 scripts/check_rendered.py。8 张图的 raw 链接均 200，页面无渲染失败标记"

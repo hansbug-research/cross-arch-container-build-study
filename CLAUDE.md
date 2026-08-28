@@ -15,6 +15,8 @@
 python3 scripts/analyze.py && python3 scripts/plot.py && python3 scripts/verify.py
 ```
 
+**但静态检查不够。** GitHub 的渲染管线会把标题编号计入锚点（`### 5.2 E06：…` 的锚点是 `52-e06…`），本地预览看不出跨文件链接是否失效——首次发布时就有 3 条死链。所以**发布后要跑一次** `python3 scripts/check_rendered.py`，它抓真实渲染结果核对锚点与图片。这一步不进 CI，因为 CI 跑的时候当前提交往往还没被 GitHub 渲染出来。
+
 `verify.py` 非 0 退出即不得提交。它同时核对断言总数自洽——正文声明的条数必须等于实际执行的条数，所以新增断言时记得同步更新 `report.md` 与 `README.md` 抬头的数字。
 
 ## 实验的写法
