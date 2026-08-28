@@ -1,0 +1,11 @@
+{
+  "body": "docker run --rm --platform linux/loong64   -e http_proxy= -e https_proxy= -e HTTP_PROXY= -e HTTPS_PROXY=   -v \"/home/zhangshaoang/cross-arch-container-build-study/fixtures\":/fix:ro -w /tmp \"ghcr.io/loong64/debian:trixie\" bash -c '\nset -e\necho \"container arch: $(uname -m)\"\napt-get update -qq\nDEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential file binutils >/dev/null\ngcc --version | head -1\ncp /fix/hello.c /fix/hello.cpp .\ngcc -O2 -o hello_c hello.c && ./hello_c\ng++ -O2 -std=c++20 -o hello_cpp hello.cpp && ./hello_cpp\necho \"--- 产物 ELF 架构\"\nfile hello_c hello_cpp | cut -c1-120\necho \"--- readelf 机器类型\"\nreadelf -h hello_c | grep -E \"Class|Machine\"\n' 2>&1",
+  "duration_s": 58,
+  "ended_at": "2026-08-28T18:16:55Z",
+  "exit_code": 0,
+  "id": "e18_loong_c_cpp",
+  "log": "raw/e18_loong_c_cpp.log",
+  "log_sha256": "eb7388ddb6c09356319ae3ad026130714c514785891007c4583f7ed7096333b6",
+  "started_at": "2026-08-28T18:15:57Z",
+  "title": "loongarch64：C 与 C++20 编译并运行"
+}

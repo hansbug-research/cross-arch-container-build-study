@@ -1,0 +1,82 @@
+########## experiment: e20_loong_manylinux
+########## title:      loongarch64：manylinux wheel 构建与 auditwheel repair
+########## started_at: 2026-08-28T18:19:33Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   docker run --rm --platform linux/loong64 -v "/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted":/src:ro -v "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/loong64_wheel":/out -w /io   "ghcr.io/loong64/manylinux_2_38_loongarch64" bash -c '
+#   set -e
+#   echo "container arch: $(uname -m)"
+#   echo "--- 基础发行版（官方 manylinux 用 AlmaLinux，这个社区镜像用什么？）"
+#   cat /etc/os-release | head -3
+#   gcc --version | head -1
+#   auditwheel --version
+#   echo "--- 镜像内提供的 CPython 版本"
+#   ls /opt/python/ | tr "\n" " "; echo
+#   PY=/opt/python/cp312-cp312/bin
+#   $PY/python -V
+#   mkdir -p /io && cp -r /src/. /io/
+#   $PY/pip wheel . -w wheelhouse --no-deps -q
+#   echo "--- 未修复的 wheel"
+#   ls wheelhouse/
+#   echo "--- auditwheel show（关键：它认到哪个 manylinux 平台 tag）"
+#   auditwheel show wheelhouse/*.whl
+#   echo "--- auditwheel repair"
+#   auditwheel repair wheelhouse/*.whl -w repaired
+#   ls repaired/
+#   echo "--- 安装并 import"
+#   $PY/pip install -q --force-reinstall repaired/*.whl
+#   $PY/python -c "import _fastsum; print(\"IMPORT_OK\", _fastsum.fastsum(1000), _fastsum.zlib_ver())"
+#   cp repaired/*.whl /out/ 2>/dev/null || true
+#   ' 2>&1
+#   echo "--- 落盘产物"; ls -l "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/loong64_wheel"
+########## output:
+container arch: loongarch64
+--- 基础发行版（官方 manylinux 用 AlmaLinux，这个社区镜像用什么？）
+NAME="Anolis OS"
+VERSION="23.5"
+ID="anolis"
+gcc (GCC) 14.2.1 20240801 (Anolis OS 14.2.1-1)
+auditwheel 6.7.0 installed at
+/opt/_internal/pipx/venvs/auditwheel/lib/python3.12/site-packages/auditwheel
+(python 3.12)
+--- 镜像内提供的 CPython 版本
+cp310-cp310 cp311-cp311 cp312-cp312 cp313-cp313 cp314-cp314 cp314-cp314t cp315-cp315 cp315-cp315t cp39-cp39 
+Python 3.12.13
+
+[notice] A new release of pip is available: 26.2 -> 26.2.1
+[notice] To update, run: /opt/_internal/cpython-3.12.13/bin/python -m pip install --upgrade pip
+--- 未修复的 wheel
+fastsum-0.1.0-cp312-cp312-linux_loongarch64.whl
+--- auditwheel show（关键：它认到哪个 manylinux 平台 tag）
+INFO:auditwheel.wheel_abi:setting libc to glibc
+
+fastsum-0.1.0-cp312-cp312-linux_loongarch64.whl is consistent with the
+following platform tag: "manylinux_2_36_loongarch64".
+
+The wheel references external versioned symbols in these
+system-provided shared libraries: libc.so.6 with versions
+{'GLIBC_2.36'}
+
+The wheel requires no external shared libraries! :)
+--- auditwheel repair
+INFO:auditwheel.main_repair:Repairing fastsum-0.1.0-cp312-cp312-linux_loongarch64.whl
+INFO:auditwheel.main_repair:Wheel is eligible for a higher priority tag. You requested manylinux_2_38_loongarch64 but I have found this wheel is eligible for manylinux_2_36_loongarch64.
+INFO:auditwheel.wheeltools:Previous filename tags: linux_loongarch64
+INFO:auditwheel.wheeltools:New filename tags: manylinux_2_36_loongarch64, manylinux_2_38_loongarch64
+INFO:auditwheel.wheeltools:Previous WHEEL info tags: cp312-cp312-linux_loongarch64
+INFO:auditwheel.wheeltools:New WHEEL info tags: cp312-cp312-manylinux_2_36_loongarch64, cp312-cp312-manylinux_2_38_loongarch64
+INFO:auditwheel.main_repair:
+Fixed-up wheel written to /io/repaired/fastsum-0.1.0-cp312-cp312-manylinux_2_36_loongarch64.manylinux_2_38_loongarch64.whl
+fastsum-0.1.0-cp312-cp312-manylinux_2_36_loongarch64.manylinux_2_38_loongarch64.whl
+--- 安装并 import
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+[notice] A new release of pip is available: 26.2 -> 26.2.1
+[notice] To update, run: /opt/_internal/cpython-3.12.13/bin/python -m pip install --upgrade pip
+IMPORT_OK 500500 zlib=1.2.13 crc32=891568578
+--- 落盘产物
+总计 12
+-rw-r--r-- 1 zhangshaoang domain users 9362  8月 29 02:20 fastsum-0.1.0-cp312-cp312-manylinux_2_36_loongarch64.manylinux_2_38_loongarch64.whl
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:20:04Z
+########## duration_s: 31

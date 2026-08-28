@@ -1,0 +1,11 @@
+{
+  "body": "docker run --rm --platform linux/arm64 -v \"/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted\":/src:ro -v \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_whitelisted\":/out -w /io   \"quay.io/pypa/manylinux_2_28_aarch64\" bash -c '\nset -e\necho \"container arch: $(uname -m)\"\ncat /etc/os-release | head -2\ngcc --version | head -1\nauditwheel --version\nPY=/opt/python/cp311-cp311/bin\n$PY/python -V\nmkdir -p /io && cp -r /src/. /io/\n$PY/pip wheel . -w wheelhouse --no-deps -q\necho \"--- 未修复的 wheel（平台 tag 是 linux_aarch64，不可上传 PyPI）\"\nls wheelhouse/\necho \"--- auditwheel show\"\nauditwheel show wheelhouse/*.whl\necho \"--- auditwheel repair\"\nauditwheel repair wheelhouse/*.whl -w repaired\nls repaired/\necho \"--- 修复后 wheel 内文件清单\"\n$PY/python - <<PYEOF\nimport zipfile, glob\nz = zipfile.ZipFile(glob.glob(\"repaired/*.whl\")[0])\nfor n in sorted(z.namelist()): print(\"  \", n)\nPYEOF\necho \"--- 安装并 import（真正执行 aarch64 扩展模块的代码）\"\n$PY/pip install -q --force-reinstall repaired/*.whl\n$PY/python -c \"import _fastsum; print(\\\"IMPORT_OK\\\", _fastsum.fastsum(1000), _fastsum.zlib_ver())\"\ncp repaired/*.whl /out/ 2>/dev/null || true\n' 2>&1\necho \"--- 落盘产物\"; ls -l \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_whitelisted\"",
+  "duration_s": 44,
+  "ended_at": "2026-08-28T18:13:39Z",
+  "exit_code": 0,
+  "id": "e14_arm64_manylinux",
+  "log": "raw/e14_arm64_manylinux.log",
+  "log_sha256": "ca9ddb9e90e50a84cbc6351437fd5b0b84f2d0921120275e284e73057223310a",
+  "started_at": "2026-08-28T18:12:55Z",
+  "title": "aarch64：manylinux wheel 构建与 auditwheel repair"
+}

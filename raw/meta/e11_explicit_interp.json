@@ -1,0 +1,11 @@
+{
+  "body": "QEMU=\"/tmp/tmp.l2THZZG07u/ext/usr/bin/qemu-aarch64-static\"\necho \"--- 前提：本 userns 已被空实例遮蔽，binfmt 不可用（对照）\"\ndocker run --rm --platform linux/arm64 arm64v8/alpine:3.20 uname -m 2>&1\necho\necho \"--- T1：显式把 qemu 当解释器，执行单个 aarch64 进程\"\ndocker run --rm --platform linux/arm64 -v \"$QEMU\":/qemu-aarch64:ro arm64v8/alpine:3.20 \\\n  /qemu-aarch64 /bin/busybox uname -m 2>&1\necho\necho \"--- T2：同样方式启动 sh，再由 sh fork+exec 一个 aarch64 子进程\"\ndocker run --rm --platform linux/arm64 -v \"$QEMU\":/qemu-aarch64:ro arm64v8/alpine:3.20 \\\n  /qemu-aarch64 /bin/sh -c 'uname -m; echo REACHED_END' 2>&1\necho\necho \"--- T3：更贴近编译的场景——让 sh 连续 exec 多个工具\"\ndocker run --rm --platform linux/arm64 -v \"$QEMU\":/qemu-aarch64:ro arm64v8/alpine:3.20 \\\n  /qemu-aarch64 /bin/sh -c 'for c in uname id date; do $c 2>&1 | head -1; done; echo REACHED_END' 2>&1\necho\necho \"--- qemu 版本（execve 透传行为与版本相关，故记录）\"\n\"$QEMU\" --version 2>&1 | head -1",
+  "duration_s": 2,
+  "ended_at": "2026-08-28T18:11:20Z",
+  "exit_code": 0,
+  "id": "e11_explicit_interp",
+  "log": "raw/e11_explicit_interp.log",
+  "log_sha256": "735d472e7bf9a2e02f559b29824e1067a33a214cf57df0a482c455bacbec07e1",
+  "started_at": "2026-08-28T18:11:18Z",
+  "title": "显式解释器路径：单进程可行、嵌套 exec 断裂"
+}

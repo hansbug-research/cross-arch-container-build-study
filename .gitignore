@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv-cibw/
+# qemu 静态 emulator 不随本仓库分发（GPL 二进制，且 40MB+）；用 keeper/fetch-qemu.sh 现取
+keeper/qemu/
+# 第三方源码/策略文件全文不随本仓库分发，只保留 sources/manifest.csv 的 URL 与 SHA-256
+sources/fulltext/
+*.deb

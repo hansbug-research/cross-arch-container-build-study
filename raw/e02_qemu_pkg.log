@@ -1,0 +1,90 @@
+########## experiment: e02_qemu_pkg
+########## title:      qemu-user-static 包与目标架构清单
+########## started_at: 2026-08-28T19:04:31Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   echo "--- apt policy"; apt-cache policy qemu-user-static binfmt-support 2>&1 | sed 's/^/  /'
+#   echo "--- 已安装版本"; dpkg-query -W -f='${Package} ${Version}\n' qemu-user-static binfmt-support 2>&1
+#   echo "--- qemu-<arch>-static 目标清单"
+#   ls /usr/bin/qemu-*-static 2>/dev/null | sed 's|.*/qemu-||; s|-static$||' | sort | tr '\n' ' '; echo
+#   # 其中若干是别名符号链接（如 qemu-arm64-static -> qemu-aarch64-static），
+#   # 「入口数」与「不同 emulator 数」不是一回事，分开统计以免正文表述含糊
+#   echo "ENTRY_COUNT=$(ls /usr/bin/qemu-*-static | wc -l)"
+#   echo "ALIAS_COUNT=$(find /usr/bin -maxdepth 1 -name 'qemu-*-static' -type l | wc -l)"
+#   echo "DISTINCT_EMULATOR_COUNT=$(find /usr/bin -maxdepth 1 -name 'qemu-*-static' -type f | wc -l)"
+#   echo "--- 别名清单"
+#   find /usr/bin -maxdepth 1 -name 'qemu-*-static' -type l -printf '%f -> %l\n' | sort
+#   echo "--- 其中是否包含 loongarch64"
+#   ls /usr/bin/qemu-loongarch64-static >/dev/null 2>&1 && echo "loongarch64: YES" || echo "loongarch64: NO"
+#   echo "--- qemu 版本自述"
+#   /usr/bin/qemu-aarch64-static --version 2>&1 | head -1
+#   /usr/bin/qemu-loongarch64-static --version 2>&1 | head -1
+#   echo "--- 二进制属性与校验和"
+#   for a in aarch64 loongarch64; do
+#     file /usr/bin/qemu-$a-static | cut -c1-120
+#     sha256sum /usr/bin/qemu-$a-static
+#   done
+#   echo "--- binfmt.d 注册模板"
+#   ls /usr/lib/binfmt.d/ | tr '\n' ' '; echo
+#   echo "--- aarch64 / loongarch64 模板内容（注意末尾 flags）"
+#   cat /usr/lib/binfmt.d/qemu-aarch64.conf /usr/lib/binfmt.d/qemu-loongarch64.conf
+#   echo "--- 注册用的 interpreter 是什么（是脚本还是静态 ELF？这一点决定容器内是否需要额外挂载）"
+#   ls -l /usr/libexec/qemu-binfmt/aarch64-binfmt-P
+#   file -L /usr/libexec/qemu-binfmt/aarch64-binfmt-P | cut -c1-120
+########## output:
+--- apt policy
+  qemu-user-static:
+    已安装：1:8.2.2+ds-0ubuntu1.18
+    候选： 1:8.2.2+ds-0ubuntu1.18
+    版本列表：
+   *** 1:8.2.2+ds-0ubuntu1.18 500
+          500 http://10.1.20.100:8080/ubuntu noble-updates/universe amd64 Packages
+          100 /var/lib/dpkg/status
+       1:8.2.2+ds-0ubuntu1.16 500
+          500 http://10.1.20.100:8080/ubuntu noble-security/universe amd64 Packages
+       1:8.2.2+ds-0ubuntu1 500
+          500 http://10.1.20.100:8080/ubuntu noble/universe amd64 Packages
+  binfmt-support:
+    已安装：2.2.2-7
+    候选： 2.2.2-7
+    版本列表：
+   *** 2.2.2-7 500
+          500 http://10.1.20.100:8080/ubuntu noble/universe amd64 Packages
+          100 /var/lib/dpkg/status
+--- 已安装版本
+binfmt-support 2.2.2-7
+qemu-user-static 1:8.2.2+ds-0ubuntu1.18
+--- qemu-<arch>-static 目标清单
+aarch64 aarch64_be alpha amd64 arm arm64 armeb armel armhf cris hexagon hppa i386 loong64 loongarch64 m68k microblaze microblazeel mips mips64 mips64el mipsel mipsn32 mipsn32el nios2 or1k powerpc ppc ppc64 ppc64el ppc64le riscv32 riscv64 s390x sh4 sh4eb sparc sparc32plus sparc64 x86_64 xtensa xtensaeb 
+ENTRY_COUNT=42
+ALIAS_COUNT=7
+DISTINCT_EMULATOR_COUNT=35
+--- 别名清单
+qemu-amd64-static -> qemu-x86_64-static
+qemu-arm64-static -> qemu-aarch64-static
+qemu-armel-static -> qemu-arm-static
+qemu-armhf-static -> qemu-arm-static
+qemu-loong64-static -> qemu-loongarch64-static
+qemu-powerpc-static -> qemu-ppc-static
+qemu-ppc64el-static -> qemu-ppc64le-static
+--- 其中是否包含 loongarch64
+loongarch64: YES
+--- qemu 版本自述
+qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+qemu-loongarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+--- 二进制属性与校验和
+/usr/bin/qemu-aarch64-static: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), static-pie linked, BuildID[s
+e4f8d99e9ff69c3cefffab71cee358ce2af1ecba1282d04c3eeb44ef76f5a71e  /usr/bin/qemu-aarch64-static
+/usr/bin/qemu-loongarch64-static: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), static-pie linked, Build
+4fbecd123b787ac5124c3ceccb0d953c7264dd22a44bd07523e70ca745f038bf  /usr/bin/qemu-loongarch64-static
+--- binfmt.d 注册模板
+python3.12.conf qemu-aarch64.conf qemu-alpha.conf qemu-arm.conf qemu-armeb.conf qemu-cris.conf qemu-hexagon.conf qemu-hppa.conf qemu-loongarch64.conf qemu-m68k.conf qemu-microblaze.conf qemu-mips64.conf qemu-mips64el.conf qemu-mips.conf qemu-mipsel.conf qemu-mipsn32.conf qemu-mipsn32el.conf qemu-ppc64.conf qemu-ppc64le.conf qemu-ppc.conf qemu-riscv32.conf qemu-riscv64.conf qemu-s390x.conf qemu-sh4.conf qemu-sh4eb.conf qemu-sparc32plus.conf qemu-sparc64.conf qemu-sparc.conf qemu-xtensa.conf qemu-xtensaeb.conf 
+--- aarch64 / loongarch64 模板内容（注意末尾 flags）
+:qemu-aarch64:M::\x7f\x45\x4c\x46\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\xb7\x00:\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/libexec/qemu-binfmt/aarch64-binfmt-P:OPF
+:qemu-loongarch64:M::\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x02\x01:\xff\xff\xff\xff\xff\xff\xff\xfc\x00\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/libexec/qemu-binfmt/loongarch64-binfmt-P:OPF
+--- 注册用的 interpreter 是什么（是脚本还是静态 ELF？这一点决定容器内是否需要额外挂载）
+lrwxrwxrwx 1 root root 29  6月 24 16:28 /usr/libexec/qemu-binfmt/aarch64-binfmt-P -> ../../bin/qemu-aarch64-static
+/usr/libexec/qemu-binfmt/aarch64-binfmt-P: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), static-pie link
+########## exit_code:  0
+########## ended_at:   2026-08-28T19:04:32Z
+########## duration_s: 1

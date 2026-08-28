@@ -1,0 +1,78 @@
+########## experiment: e22_cibuildwheel_loong
+########## title:      cibuildwheel 的 loongarch64 支持状态（本机版本 + 上游 main）
+########## started_at: 2026-08-28T18:49:07Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   echo "--- 本机 venv 里的 cibuildwheel 版本与解释器"
+#   "/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/pip" show cibuildwheel 2>/dev/null | grep -E '^(Name|Version|Requires-Python)'
+#   "/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/python" -V
+#   echo "--- 该版本枚举的架构全集"
+#   "/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/python" -c "
+#   from cibuildwheel.architecture import Architecture
+#   print(sorted(a.value for a in Architecture))"
+#   echo "--- 直接请求 loongarch64 会发生什么"
+#   "/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/cibuildwheel" --platform linux --archs loongarch64 --print-build-identifiers "/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted" 2>&1 | tail -5
+#   echo
+#   echo "--- 上游 main 分支的 architecture.py（排除「本机版本过旧」这一解释）"
+#   f="/home/zhangshaoang/cross-arch-container-build-study/sources/fulltext/cibuildwheel_architecture_main.py"
+#   curl -sL --max-time 60 -o "$f" https://raw.githubusercontent.com/pypa/cibuildwheel/main/cibuildwheel/architecture.py
+#   echo "bytes=$(stat -c%s "$f")  sha256=$(sha256sum "$f" | cut -d' ' -f1)"
+#   echo "Architecture 枚举成员："
+#   # 到第一个 @classmethod / def 为止；不能用「到空行为止」——上游的枚举体里有按平台分组的空行
+#   awk '/^class Architecture/{f=1} f && /^    (@classmethod|def )/{exit} f' "$f"   | grep -E '^[[:space:]]+[A-Za-z0-9_]+ = ' | sed 's/^/  /'
+#   echo "loongarch 出现次数： $(grep -ci loong "$f")"
+#   echo
+#   echo "--- 对照：auditwheel 是否支持 loongarch64（上游 policy）"
+#   g="/home/zhangshaoang/cross-arch-container-build-study/sources/fulltext/auditwheel_policy_manylinux.json"
+#   curl -sL --max-time 60 -o "$g" https://raw.githubusercontent.com/pypa/auditwheel/main/src/auditwheel/policy/manylinux-policy.json
+#   echo "bytes=$(stat -c%s "$g")  sha256=$(sha256sum "$g" | cut -d' ' -f1)"
+#   echo "loongarch 出现次数： $(grep -ci loong "$g")"
+#   python3 -c "
+#   import json,sys
+#   d=json.load(open('$g'))
+#   names=[p['name'] for p in d]
+#   la=sorted({a for p in d for a in p.get('symbol_versions',{}).keys() if 'loong' in a})
+#   print('  policy 数量:', len(d))
+#   print('  含 loongarch 的 symbol_versions 架构键:', la)
+#   " 2>&1 | head -6
+########## output:
+--- 本机 venv 里的 cibuildwheel 版本与解释器
+Name: cibuildwheel
+Version: 4.2.0
+Python 3.12.3
+--- 该版本枚举的架构全集
+['AMD64', 'ARM64', 'aarch64', 'arm64', 'arm64_iphoneos', 'arm64_iphonesimulator', 'arm64_v8a', 'armv7l', 'i686', 'ppc64le', 'riscv64', 's390x', 'universal2', 'wasm32', 'x86', 'x86_64', 'x86_64_iphonesimulator']
+--- 直接请求 loongarch64 会发生什么
+cibuildwheel: error: Invalid architecture 'loongarch64'
+
+
+--- 上游 main 分支的 architecture.py（排除「本机版本过旧」这一解释）
+bytes=8764  sha256=1ade7121368d09020cbd7d39836f15382265485a388cc3092b68f05b53272bf3
+Architecture 枚举成员：
+      x86_64 = auto()
+      i686 = auto()
+      aarch64 = auto()
+      ppc64le = auto()
+      s390x = auto()
+      armv7l = auto()
+      riscv64 = auto()
+      universal2 = auto()
+      arm64 = auto()
+      x86 = auto()
+      AMD64 = "AMD64"
+      ARM64 = "ARM64"
+      wasm32 = auto()
+      arm64_v8a = auto()
+      arm64_iphoneos = auto()
+      arm64_iphonesimulator = auto()
+      x86_64_iphonesimulator = auto()
+loongarch 出现次数： 0
+
+--- 对照：auditwheel 是否支持 loongarch64（上游 policy）
+bytes=127035  sha256=104863eb197685edf6407a51ccde6cbd906be736efb959a991a60d102f1ccf96
+loongarch 出现次数： 6
+  policy 数量: 17
+  含 loongarch 的 symbol_versions 架构键: ['loongarch64']
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:49:09Z
+########## duration_s: 2

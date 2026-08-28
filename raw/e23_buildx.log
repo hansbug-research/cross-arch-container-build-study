@@ -1,0 +1,67 @@
+########## experiment: e23_buildx
+########## title:      buildx：多架构 manifest list 与 loong64 镜像构建
+########## started_at: 2026-08-28T18:26:34Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   CTX="/tmp/tmp.WfXIbQt4ka"
+#   echo "--- buildx 版本与 builder"
+#   docker buildx version
+#   docker buildx ls | head -5
+#   echo
+#   echo "--- 1) amd64 + arm64 多架构构建（官方 base）"
+#   # --no-cache：缓存命中会让 RUN 步骤不实际执行，日志里就看不到真实证据
+#   docker buildx build --no-cache --platform linux/amd64,linux/arm64 -f "$CTX/Dockerfile.official-base"   -t xarch-multi:e23 "$CTX" 2>&1 | tail -5
+#   echo
+#   echo "--- 2) 官方 base 加 loong64：预期失败，且失败原因是 base image 缺该平台，而非模拟不可用"
+#   docker buildx build --platform linux/amd64,linux/arm64,linux/loong64 -f "$CTX/Dockerfile.official-base"   -t xarch-multi:e23b "$CTX" 2>&1 | tail -4
+#   echo
+#   echo "--- 3) 换成有 loong64 的 base，并在 RUN 里真的用 gcc 编译"
+#   docker buildx build --no-cache --platform linux/loong64 -f "$CTX/Dockerfile.loong64-base"   -t xarch-loong-gcc:e23 --load "$CTX" 2>&1 | grep -E 'ERROR|C  ok|arch macro|naming to|writing image' | tail -8
+#   echo
+#   echo "--- 4) 运行第 3 步的产物"
+#   docker run --rm xarch-loong-gcc:e23 2>&1 | tail -3
+#   echo
+#   echo "--- 5) 单架构 --load 后确认镜像自述架构"
+#   docker buildx build --no-cache --platform linux/arm64 -f "$CTX/Dockerfile.official-base" -t xarch-arm:e23 --load "$CTX" >/dev/null 2>&1
+#   docker run --rm xarch-arm:e23 2>&1 | tail -1
+#   docker image inspect xarch-arm:e23 --format '{{.Architecture}} {{.Os}}'
+#   docker image inspect xarch-loong-gcc:e23 --format '{{.Architecture}} {{.Os}}'
+########## output:
+--- buildx 版本与 builder
+github.com/docker/buildx v0.36.0 df28b0a0b6a44453a87bd53c438432f4120962c9
+NAME/NODE      DRIVER/ENDPOINT   STATUS    BUILDKIT   PLATFORMS
+default*       docker                                 
+ \_ default     \_ default       running   v0.32.0    linux/amd64 (+4), linux/arm64, linux/arm (+2), linux/ppc64le, (3 more)
+rootless       docker                                 
+ \_ rootless    \_ rootless      running   v0.32.0    linux/amd64 (+4), linux/arm64, linux/arm (+2), linux/ppc64le, (3 more)
+
+--- 1) amd64 + arm64 多架构构建（官方 base）
+#9 exporting attestation manifest sha256:2c49ad95cef55d0f078b6a71135ede5e8cef7ef644de97c8f057573c0e488b81 done
+#9 exporting manifest list sha256:47a75cacc4fcc8779ca11d7e15bf3dfcf244eca82e8548756da7b0a2bbde269c done
+#9 naming to docker.io/library/xarch-multi:e23 done
+#9 unpacking to docker.io/library/xarch-multi:e23 0.0s done
+#9 DONE 0.1s
+
+--- 2) 官方 base 加 loong64：预期失败，且失败原因是 base image 缺该平台，而非模拟不可用
+   2 |     RUN echo "built-for: $(uname -m)" > /arch.txt
+   3 |     CMD ["cat","/arch.txt"]
+--------------------
+ERROR: failed to build: failed to solve: debian:trixie-slim: failed to resolve source metadata for docker.io/library/debian:trixie-slim: no match for platform in manifest: not found
+
+--- 3) 换成有 loong64 的 base，并在 RUN 里真的用 gcc 编译
+#8 0.665 C  ok: sizeof(void*)=8  __SIZEOF_LONG__=8
+#8 0.665 C  arch macro: __loongarch64
+#9 naming to docker.io/library/xarch-loong-gcc:e23 done
+
+--- 4) 运行第 3 步的产物
+WARNING: The requested image's platform (linux/loong64) does not match the detected host platform (linux/amd64/v4) and no specific platform was requested
+C  ok: sizeof(void*)=8  __SIZEOF_LONG__=8
+C  arch macro: __loongarch64
+
+--- 5) 单架构 --load 后确认镜像自述架构
+built-for: aarch64
+arm64 linux
+loong64 linux
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:28:11Z
+########## duration_s: 97

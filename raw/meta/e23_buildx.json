@@ -1,0 +1,11 @@
+{
+  "body": "CTX=\"/tmp/tmp.WfXIbQt4ka\"\necho \"--- buildx 版本与 builder\"\ndocker buildx version\ndocker buildx ls | head -5\necho\necho \"--- 1) amd64 + arm64 多架构构建（官方 base）\"\n# --no-cache：缓存命中会让 RUN 步骤不实际执行，日志里就看不到真实证据\ndocker buildx build --no-cache --platform linux/amd64,linux/arm64 -f \"$CTX/Dockerfile.official-base\"   -t xarch-multi:e23 \"$CTX\" 2>&1 | tail -5\necho\necho \"--- 2) 官方 base 加 loong64：预期失败，且失败原因是 base image 缺该平台，而非模拟不可用\"\ndocker buildx build --platform linux/amd64,linux/arm64,linux/loong64 -f \"$CTX/Dockerfile.official-base\"   -t xarch-multi:e23b \"$CTX\" 2>&1 | tail -4\necho\necho \"--- 3) 换成有 loong64 的 base，并在 RUN 里真的用 gcc 编译\"\ndocker buildx build --no-cache --platform linux/loong64 -f \"$CTX/Dockerfile.loong64-base\"   -t xarch-loong-gcc:e23 --load \"$CTX\" 2>&1 | grep -E 'ERROR|C  ok|arch macro|naming to|writing image' | tail -8\necho\necho \"--- 4) 运行第 3 步的产物\"\ndocker run --rm xarch-loong-gcc:e23 2>&1 | tail -3\necho\necho \"--- 5) 单架构 --load 后确认镜像自述架构\"\ndocker buildx build --no-cache --platform linux/arm64 -f \"$CTX/Dockerfile.official-base\" -t xarch-arm:e23 --load \"$CTX\" >/dev/null 2>&1\ndocker run --rm xarch-arm:e23 2>&1 | tail -1\ndocker image inspect xarch-arm:e23 --format '{{.Architecture}} {{.Os}}'\ndocker image inspect xarch-loong-gcc:e23 --format '{{.Architecture}} {{.Os}}'",
+  "duration_s": 97,
+  "ended_at": "2026-08-28T18:28:11Z",
+  "exit_code": 0,
+  "id": "e23_buildx",
+  "log": "raw/e23_buildx.log",
+  "log_sha256": "be32a4da431b6b27ebe31bb3fcef8211e81d19e49ca437b04774c2e5220834a0",
+  "started_at": "2026-08-28T18:26:34Z",
+  "title": "buildx：多架构 manifest list 与 loong64 镜像构建"
+}

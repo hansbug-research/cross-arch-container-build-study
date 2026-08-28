@@ -1,0 +1,11 @@
+{
+  "body": "docker run --rm --platform linux/arm64 -v \"/home/zhangshaoang/cross-arch-container-build-study/fixtures\":/fix:ro -w /tmp   \"gcc:14\" bash -c '\nset -e\necho \"container arch: $(uname -m)\"\ngcc --version | head -1\ncp /fix/hello.c /fix/hello.cpp .\ngcc -O2 -o hello_c hello.c && ./hello_c\ng++ -O2 -std=c++20 -o hello_cpp hello.cpp && ./hello_cpp\necho \"--- 产物 ELF 架构\"\nfile hello_c hello_cpp | cut -c1-120\necho \"--- readelf 机器类型（比 file 更硬的判据）\"\nreadelf -h hello_c | grep -E \"Class|Machine\"\n' 2>&1",
+  "duration_s": 7,
+  "ended_at": "2026-08-28T18:12:30Z",
+  "exit_code": 0,
+  "id": "e12_arm64_c_cpp",
+  "log": "raw/e12_arm64_c_cpp.log",
+  "log_sha256": "1b786b22eb03ed36da4501cd3a7fa021b069cd11babc4a40a78889225820bd54",
+  "started_at": "2026-08-28T18:12:23Z",
+  "title": "aarch64：C 与 C++20 编译并运行"
+}

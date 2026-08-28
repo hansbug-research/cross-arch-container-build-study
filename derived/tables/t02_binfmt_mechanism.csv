@@ -1,0 +1,5 @@
+experiment,user_namespace_precondition,host_qemu_handlers,container_instance_state,aarch64_result,loongarch64_result
+E05,全新 userns，从未挂载过 binfmt_misc,29,无实例（回退父 ns）,OK,OK
+E06,同一 userns 内挂载一次、不注册、退出,29,空实例（register status）,ENOEXEC,ENOEXEC
+E07,同一 userns 内跑 tonistiigi/binfmt --install 后退出,29,空实例（register status）,ENOEXEC,ENOEXEC
+E08,重启 dockerd，userns 重建,29,无实例（回退父 ns）,OK,OK

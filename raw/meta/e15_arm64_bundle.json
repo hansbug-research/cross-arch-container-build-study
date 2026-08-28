@@ -1,0 +1,11 @@
+{
+  "body": "docker run --rm --platform linux/arm64 -v \"/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_bundled\":/src:ro -v \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_bundled\":/out -w /io   \"quay.io/pypa/manylinux_2_28_aarch64\" bash -c '\nset -e\necho \"container arch: $(uname -m)\"\npatchelf --version || true\nmkdir -p /io /opt/mylib && cp -r /src/. /io/\necho \"--- 构造一个不在 manylinux 白名单里的共享库\"\ngcc -O2 -fPIC -shared -Wl,-soname,libmycompute.so.1 -o /opt/mylib/libmycompute.so.1 src/mycompute.c\nln -sf libmycompute.so.1 /opt/mylib/libmycompute.so\nsha256sum /opt/mylib/libmycompute.so.1\nPY=/opt/python/cp311-cp311/bin\n$PY/pip wheel . -w wh --no-deps -q\necho \"--- auditwheel show：应报告缺少外部库\"\nauditwheel show wh/*.whl\necho \"--- auditwheel repair（需要 LD_LIBRARY_PATH 指向该库）\"\nLD_LIBRARY_PATH=/opt/mylib auditwheel repair wh/*.whl -w rep\nls rep/\necho \"--- wheel 内被 graft 的库（文件名带哈希后缀 = auditwheel 的防冲突改名）\"\n$PY/python - <<PYEOF\nimport zipfile, glob\nz = zipfile.ZipFile(glob.glob(\"rep/*.whl\")[0])\nfor n in sorted(z.namelist()):\n    if n.endswith(\".so\") or \".so.\" in n: print(\"  \", n)\nPYEOF\necho \"--- 判据：删除宿主侧的库，再安装并 import\"\nrm -rf /opt/mylib\n$PY/pip install -q --force-reinstall rep/*.whl\n$PY/python -c \"import _ext; print(\\\"IMPORT_OK_AFTER_HOST_LIB_REMOVED\\\", _ext.s(1000), _ext.tag())\"\necho \"--- 确认扩展模块的 RUNPATH 已被改写\"\n$PY/python -c \"import _ext,os;print(_ext.__file__)\" > /tmp/p\npatchelf --print-rpath \"$(cat /tmp/p)\"\ncp rep/*.whl /out/ 2>/dev/null || true\n' 2>&1\necho \"--- 落盘产物\"; ls -l \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_bundled\"",
+  "duration_s": 39,
+  "ended_at": "2026-08-28T18:14:18Z",
+  "exit_code": 0,
+  "id": "e15_arm64_bundle",
+  "log": "raw/e15_arm64_bundle.log",
+  "log_sha256": "3a1000e16eef94ad0028764060fb06a41e6e5da845b209e833951bfc76fd6297",
+  "started_at": "2026-08-28T18:13:39Z",
+  "title": "aarch64：auditwheel graft 非白名单库并改写 RPATH"
+}

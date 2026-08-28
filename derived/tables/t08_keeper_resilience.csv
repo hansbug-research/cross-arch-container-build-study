@@ -1,0 +1,5 @@
+scenario,expectation,observed,pass
+keeper 运行中,六架构可用,6/6 通过,True
+删除 keeper（引用计数归零）,注册消失，外架构 ENOEXEC,ENOEXEC,True
+docker restart keeper,入口脚本重新注册，恢复可用,aarch64 可用,True
+systemctl --user restart docker（userns 重建）,--restart always 拉起 keeper 并重注册,aarch64/loongarch64 均可用,True

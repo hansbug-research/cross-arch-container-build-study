@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: >-
+  x86_64 上的跨架构容器编译：binfmt_misc 的 per-user-namespace 语义、rootless
+  Docker 的失效与恢复，与 aarch64 / loongarch64 工具链实测
+message: >-
+  若在研究或工程实践中使用了本仓库的数据、图表或结论，请按此处的信息引用。
+  本仓库的全部数值绑定在一次具体的实验运行上，引用时请一并注明所依据的提交哈希。
+type: dataset
+authors:
+  - alias: HansBug
+    email: hansbug@buaa.edu.cn
+repository-code: >-
+  https://github.com/hansbug-research/cross-arch-container-build-study
+abstract: >-
+  在一台 x86_64 主机上，用 QEMU user-mode 与 binfmt_misc 运行 aarch64 与 loongarch64
+  容器，并在其中完成 C、C++、Rust 与 PyPI manylinux wheel 的完整构建。报告以内核源码
+  为一手依据订正了广泛流传的「binfmt_misc 是全局资源」表述：自 Linux 6.7 起该机制按
+  user namespace 归属，查找沿父链回退，因此宿主注册对 rootless 容器本来有效；真正的
+  失效来自「遮蔽」——容器 user namespace 内任何一次挂载都会留下一个永不释放的空实例，
+  使父链不再被访问，而社区广泛推荐的 tonistiigi/binfmt 安装命令恰好会触发它。全部结论
+  由 25 个可独立重跑的实验支撑，原始输出逐字落盘。
+keywords:
+  - binfmt_misc
+  - qemu-user
+  - rootless docker
+  - cross architecture build
+  - manylinux
+  - loongarch64
+  - aarch64
+  - reproducible research
+license: MIT
+version: '1.0.0'

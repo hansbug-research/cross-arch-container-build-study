@@ -1,0 +1,14 @@
+target_arch,component,version,source_image,evidence
+aarch64,gcc,14.4.0,gcc:14,E12
+aarch64,rustc,1.98.0,rust:1-slim,E13
+aarch64,cargo,1.98.0,rust:1-slim,E13
+aarch64,CPython,3.11.16,manylinux_2_28_aarch64,E14
+aarch64,manylinux 基础发行版,AlmaLinux 8.10 (Cerulean Leopard),manylinux_2_28_aarch64,E14
+loongarch64,gcc,14.2.0,ghcr.io/loong64/debian:trixie,E18
+loongarch64,rustc,1.85.0,ghcr.io/loong64/debian:trixie,E19
+loongarch64,cargo,1.85.0,ghcr.io/loong64/debian:trixie,E19
+loongarch64,CPython,3.12.13,manylinux_2_38_loongarch64,E20
+loongarch64,manylinux 基础发行版,Anolis OS 23.5,manylinux_2_38_loongarch64,E20
+host,qemu-user-static,1:8.2.2+ds-0ubuntu1.18,Ubuntu 24.04 universe,E02
+host,docker (rootless),29.7.1,docker-ce,E01
+host,cibuildwheel,4.2.0,PyPI,E16

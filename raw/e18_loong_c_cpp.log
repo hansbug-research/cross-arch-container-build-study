@@ -1,0 +1,34 @@
+########## experiment: e18_loong_c_cpp
+########## title:      loongarch64：C 与 C++20 编译并运行
+########## started_at: 2026-08-28T18:15:57Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   docker run --rm --platform linux/loong64   -e http_proxy= -e https_proxy= -e HTTP_PROXY= -e HTTPS_PROXY=   -v "/home/zhangshaoang/cross-arch-container-build-study/fixtures":/fix:ro -w /tmp "ghcr.io/loong64/debian:trixie" bash -c '
+#   set -e
+#   echo "container arch: $(uname -m)"
+#   apt-get update -qq
+#   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential file binutils >/dev/null
+#   gcc --version | head -1
+#   cp /fix/hello.c /fix/hello.cpp .
+#   gcc -O2 -o hello_c hello.c && ./hello_c
+#   g++ -O2 -std=c++20 -o hello_cpp hello.cpp && ./hello_cpp
+#   echo "--- 产物 ELF 架构"
+#   file hello_c hello_cpp | cut -c1-120
+#   echo "--- readelf 机器类型"
+#   readelf -h hello_c | grep -E "Class|Machine"
+#   ' 2>&1
+########## output:
+container arch: loongarch64
+gcc (Debian 14.2.0-19) 14.2.0
+C  ok: sizeof(void*)=8  __SIZEOF_LONG__=8
+C  arch macro: __loongarch64
+C++ ok: sum=500500 std=202002
+--- 产物 ELF 架构
+hello_c:   ELF 64-bit LSB pie executable, LoongArch, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-l
+hello_cpp: ELF 64-bit LSB pie executable, LoongArch, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-l
+--- readelf 机器类型
+  Class:                             ELF64
+  Machine:                           LoongArch
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:16:55Z
+########## duration_s: 58

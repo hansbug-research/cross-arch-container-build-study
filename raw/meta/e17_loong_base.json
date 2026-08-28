@@ -1,0 +1,11 @@
+{
+  "body": "docker run --rm --platform linux/loong64   -e http_proxy= -e https_proxy= -e HTTP_PROXY= -e HTTPS_PROXY=   \"ghcr.io/loong64/debian:trixie\" bash -c '\necho \"container arch: $(uname -m)\"\necho \"--- Debian 版本\"; cat /etc/debian_version\ncat /etc/os-release | head -3\necho \"--- dpkg 架构\"; dpkg --print-architecture\necho \"--- apt 源（注意 keyring 名称：是否官方）\"\ncat /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null | grep -v \"^#\" | grep .\necho \"--- keyring 文件\"\nls -l /usr/share/keyrings/ 2>/dev/null\necho \"--- apt update\"\napt-get update 2>&1 | tail -8\necho \"--- 可用包数量\"\napt-cache stats 2>/dev/null | grep -i \"total package names\" || true\necho \"--- 关键工具链包是否有 loong64 构建\"\nfor p in build-essential gcc g++ rustc cargo python3 patchelf; do\n  printf \"  %-18s \" \"$p\"; apt-cache policy \"$p\" 2>/dev/null | awk \"/候选|Candidate/{print $2; found=1} END{if(!found) print \\\"N/A\\\"}\"\ndone\n' 2>&1",
+  "duration_s": 40,
+  "ended_at": "2026-08-28T18:15:57Z",
+  "exit_code": 0,
+  "id": "e17_loong_base",
+  "log": "raw/e17_loong_base.log",
+  "log_sha256": "c4a64b91e72c5996b07e84943bd53a2c36924df7aaaf06a660740bcf6421e079",
+  "started_at": "2026-08-28T18:15:17Z",
+  "title": "loongarch64：基础镜像、软件源与 apt 可用性"
+}

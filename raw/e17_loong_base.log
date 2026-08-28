@@ -1,0 +1,93 @@
+########## experiment: e17_loong_base
+########## title:      loongarch64：基础镜像、软件源与 apt 可用性
+########## started_at: 2026-08-28T18:15:17Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   docker run --rm --platform linux/loong64   -e http_proxy= -e https_proxy= -e HTTP_PROXY= -e HTTPS_PROXY=   "ghcr.io/loong64/debian:trixie" bash -c '
+#   echo "container arch: $(uname -m)"
+#   echo "--- Debian 版本"; cat /etc/debian_version
+#   cat /etc/os-release | head -3
+#   echo "--- dpkg 架构"; dpkg --print-architecture
+#   echo "--- apt 源（注意 keyring 名称：是否官方）"
+#   cat /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null | grep -v "^#" | grep .
+#   echo "--- keyring 文件"
+#   ls -l /usr/share/keyrings/ 2>/dev/null
+#   echo "--- apt update"
+#   apt-get update 2>&1 | tail -8
+#   echo "--- 可用包数量"
+#   apt-cache stats 2>/dev/null | grep -i "total package names" || true
+#   echo "--- 关键工具链包是否有 loong64 构建"
+#   for p in build-essential gcc g++ rustc cargo python3 patchelf; do
+#     printf "  %-18s " "$p"; apt-cache policy "$p" 2>/dev/null | awk "/候选|Candidate/{print $2; found=1} END{if(!found) print \"N/A\"}"
+#   done
+#   ' 2>&1
+########## output:
+container arch: loongarch64
+--- Debian 版本
+13.6
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+--- dpkg 架构
+loong64
+--- apt 源（注意 keyring 名称：是否官方）
+Types: deb
+URIs: http://mirrors.loong64.com/debian
+Suites: trixie trixie-updates
+Components: main
+Signed-By: /usr/share/keyrings/debian-loong64-non-official-archive-keyring.pgp
+Types: deb
+URIs: http://mirrors.loong64.com/debian-security
+Suites: trixie-security
+Components: main
+Signed-By: /usr/share/keyrings/debian-loong64-non-official-archive-keyring.pgp
+--- keyring 文件
+total 220
+lrwxrwxrwx 1 root root    37 Apr  9  2025 debian-archive-bookworm-automatic.gpg -> debian-archive-bookworm-automatic.pgp
+-rw-r--r-- 1 root root  8700 Apr  9  2025 debian-archive-bookworm-automatic.pgp
+lrwxrwxrwx 1 root root    46 Apr  9  2025 debian-archive-bookworm-security-automatic.gpg -> debian-archive-bookworm-security-automatic.pgp
+-rw-r--r-- 1 root root  8709 Apr  9  2025 debian-archive-bookworm-security-automatic.pgp
+lrwxrwxrwx 1 root root    34 Apr  9  2025 debian-archive-bookworm-stable.gpg -> debian-archive-bookworm-stable.pgp
+-rw-r--r-- 1 root root   280 Apr  9  2025 debian-archive-bookworm-stable.pgp
+lrwxrwxrwx 1 root root    37 Apr  9  2025 debian-archive-bullseye-automatic.gpg -> debian-archive-bullseye-automatic.pgp
+-rw-r--r-- 1 root root  8700 Apr  9  2025 debian-archive-bullseye-automatic.pgp
+lrwxrwxrwx 1 root root    46 Apr  9  2025 debian-archive-bullseye-security-automatic.gpg -> debian-archive-bullseye-security-automatic.pgp
+-rw-r--r-- 1 root root  8709 Apr  9  2025 debian-archive-bullseye-security-automatic.pgp
+lrwxrwxrwx 1 root root    34 Apr  9  2025 debian-archive-bullseye-stable.gpg -> debian-archive-bullseye-stable.pgp
+-rw-r--r-- 1 root root  2453 Apr  9  2025 debian-archive-bullseye-stable.pgp
+lrwxrwxrwx 1 root root    26 Apr  9  2025 debian-archive-keyring.gpg -> debian-archive-keyring.pgp
+-rw-r--r-- 1 root root 55918 Apr  9  2025 debian-archive-keyring.pgp
+lrwxrwxrwx 1 root root    31 Apr  9  2025 debian-archive-removed-keys.gpg -> debian-archive-removed-keys.pgp
+-rw-r--r-- 1 root root 72636 Apr  9  2025 debian-archive-removed-keys.pgp
+lrwxrwxrwx 1 root root    35 Apr  9  2025 debian-archive-trixie-automatic.gpg -> debian-archive-trixie-automatic.pgp
+-rw-r--r-- 1 root root  8698 Apr  9  2025 debian-archive-trixie-automatic.pgp
+lrwxrwxrwx 1 root root    44 Apr  9  2025 debian-archive-trixie-security-automatic.gpg -> debian-archive-trixie-security-automatic.pgp
+-rw-r--r-- 1 root root  8707 Apr  9  2025 debian-archive-trixie-security-automatic.pgp
+lrwxrwxrwx 1 root root    32 Apr  9  2025 debian-archive-trixie-stable.gpg -> debian-archive-trixie-stable.pgp
+-rw-r--r-- 1 root root   962 Apr  9  2025 debian-archive-trixie-stable.pgp
+lrwxrwxrwx 1 root root    55 Dec 30  2025 debian-loong64-non-official-archive-keyring-removed.gpg -> debian-loong64-non-official-archive-keyring-removed.pgp
+-rw-r--r-- 1 root root     5 Dec 30  2025 debian-loong64-non-official-archive-keyring-removed.pgp
+lrwxrwxrwx 1 root root    47 Dec 30  2025 debian-loong64-non-official-archive-keyring.gpg -> debian-loong64-non-official-archive-keyring.pgp
+-rw-r--r-- 1 root root   244 Dec 30  2025 debian-loong64-non-official-archive-keyring.pgp
+--- apt update
+Get:1 http://mirrors.loong64.com/debian trixie InRelease [32.9 kB]
+Get:2 http://mirrors.loong64.com/debian trixie-updates InRelease [19.0 kB]
+Get:3 http://mirrors.loong64.com/debian-security trixie-security InRelease [15.4 kB]
+Get:4 http://mirrors.loong64.com/debian trixie/main loong64 Packages [17.5 MB]
+Get:5 http://mirrors.loong64.com/debian trixie-updates/main loong64 Packages [6364 B]
+Get:6 http://mirrors.loong64.com/debian-security trixie-security/main loong64 Packages [550 kB]
+Fetched 18.1 MB in 10s (1786 kB/s)
+Reading package lists...
+--- 可用包数量
+Total package names: 176979 (5663 k)
+--- 关键工具链包是否有 loong64 构建
+  build-essential      Candidate: 12.12
+  gcc                  Candidate: 4:14.2.0-1
+  g++                  Candidate: 4:14.2.0-1
+  rustc                Candidate: 1.85.0+dfsg3-1
+  cargo                Candidate: 1.85.0+dfsg3-1
+  python3              Candidate: 3.13.5-1
+  patchelf             Candidate: 0.18.0-1.4
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:15:57Z
+########## duration_s: 40

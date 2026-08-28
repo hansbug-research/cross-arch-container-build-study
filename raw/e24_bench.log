@@ -1,0 +1,81 @@
+########## experiment: e24_bench
+########## title:      性能基准：native / aarch64 / loongarch64（各 5 次重复）
+########## started_at: 2026-08-28T18:28:11Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   REPEATS=5
+#   bench_one() {
+#     label="$1"; plat="$2"; img="$3"
+#     echo "########## PLATFORM=$label IMAGE=$img"
+#     docker run --rm --platform "$plat" -v "/home/zhangshaoang/cross-arch-container-build-study/fixtures/bench":/bench:ro -w /tmp "$img" bash -c '
+#       set -e
+#       echo "ARCH=$(uname -m)"
+#       echo "GCC=$(gcc -dumpversion)"
+#       echo "NPROC=$(nproc)"
+#       cp /bench/bench.c /bench/cpubench.c .
+#       for i in $(seq 1 '"$REPEATS"'); do
+#         S=$(date +%s%N); gcc -O2 -c bench.c -o /tmp/bench.o; E=$(date +%s%N)
+#         echo "COMPILE_MS=$(( (E-S)/1000000 ))"
+#       done
+#       gcc -O2 -o /tmp/cpubench cpubench.c -lm
+#       for i in $(seq 1 '"$REPEATS"'); do
+#         S=$(date +%s%N); /tmp/cpubench >/dev/null; E=$(date +%s%N)
+#         echo "RUNTIME_MS=$(( (E-S)/1000000 ))"
+#       done
+#     ' 2>&1
+#     echo
+#   }
+#   echo "注：串行执行，避免相互争抢 CPU。宿主 nproc=$(nproc)"
+#   bench_one native_x86_64 linux/amd64   quay.io/pypa/manylinux_2_28_x86_64
+#   bench_one qemu_aarch64  linux/arm64   quay.io/pypa/manylinux_2_28_aarch64
+#   bench_one qemu_loong64  linux/loong64 ghcr.io/loong64/manylinux_2_38_loongarch64
+########## output:
+注：串行执行，避免相互争抢 CPU。宿主 nproc=16
+########## PLATFORM=native_x86_64 IMAGE=quay.io/pypa/manylinux_2_28_x86_64
+ARCH=x86_64
+GCC=14
+NPROC=16
+COMPILE_MS=1748
+COMPILE_MS=1802
+COMPILE_MS=1749
+COMPILE_MS=1735
+COMPILE_MS=1737
+RUNTIME_MS=118
+RUNTIME_MS=125
+RUNTIME_MS=122
+RUNTIME_MS=121
+RUNTIME_MS=125
+
+########## PLATFORM=qemu_aarch64 IMAGE=quay.io/pypa/manylinux_2_28_aarch64
+ARCH=aarch64
+GCC=14
+NPROC=16
+COMPILE_MS=20114
+COMPILE_MS=20378
+COMPILE_MS=20402
+COMPILE_MS=19802
+COMPILE_MS=20408
+RUNTIME_MS=523
+RUNTIME_MS=523
+RUNTIME_MS=518
+RUNTIME_MS=532
+RUNTIME_MS=556
+
+########## PLATFORM=qemu_loong64 IMAGE=ghcr.io/loong64/manylinux_2_38_loongarch64
+ARCH=loongarch64
+GCC=14
+NPROC=16
+COMPILE_MS=14459
+COMPILE_MS=14536
+COMPILE_MS=14468
+COMPILE_MS=14896
+COMPILE_MS=15490
+RUNTIME_MS=1155
+RUNTIME_MS=949
+RUNTIME_MS=935
+RUNTIME_MS=1016
+RUNTIME_MS=919
+
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:31:27Z
+########## duration_s: 196

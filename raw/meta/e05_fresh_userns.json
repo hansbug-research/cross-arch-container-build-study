@@ -1,0 +1,11 @@
+{
+  "body": "echo \"--- 前提确认：宿主 initial userns 的 qemu handler 数量\"\nls /proc/sys/fs/binfmt_misc/ | grep -c '^qemu-'\necho \"--- 前提确认：keeper 未运行\"\ndocker ps -a --filter name=xarch-binfmt --format '{{.Names}} {{.Status}}' || true\necho \"--- 前提确认：本 userns 从未 mount binfmt_misc（dockerd 刚重启，且未运行任何 privileged 挂载）\"\necho \"--- 测试 aarch64（含嵌套 exec：sh 再 exec uname）\"\ndocker run --rm --platform linux/arm64 arm64v8/alpine:3.20 sh -c 'uname -m; echo NESTED_EXEC_OK' 2>&1\necho \"--- 测试 loongarch64\"\ndocker run --rm --platform linux/loong64 ghcr.io/loong64/debian:trixie sh -c 'uname -m; echo NESTED_EXEC_OK' 2>&1",
+  "duration_s": 1,
+  "ended_at": "2026-08-28T18:10:42Z",
+  "exit_code": 0,
+  "id": "e05_fresh_userns",
+  "log": "raw/e05_fresh_userns.log",
+  "log_sha256": "c059db20557e314fb435fdc73429fd36a54c282b65eca5368a56464896bceec6",
+  "started_at": "2026-08-28T18:10:41Z",
+  "title": "全新 userns：宿主注册是否经父 ns 回退生效"
+}

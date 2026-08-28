@@ -1,0 +1,32 @@
+########## experiment: e12_arm64_c_cpp
+########## title:      aarch64：C 与 C++20 编译并运行
+########## started_at: 2026-08-28T18:12:23Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   docker run --rm --platform linux/arm64 -v "/home/zhangshaoang/cross-arch-container-build-study/fixtures":/fix:ro -w /tmp   "gcc:14" bash -c '
+#   set -e
+#   echo "container arch: $(uname -m)"
+#   gcc --version | head -1
+#   cp /fix/hello.c /fix/hello.cpp .
+#   gcc -O2 -o hello_c hello.c && ./hello_c
+#   g++ -O2 -std=c++20 -o hello_cpp hello.cpp && ./hello_cpp
+#   echo "--- 产物 ELF 架构"
+#   file hello_c hello_cpp | cut -c1-120
+#   echo "--- readelf 机器类型（比 file 更硬的判据）"
+#   readelf -h hello_c | grep -E "Class|Machine"
+#   ' 2>&1
+########## output:
+container arch: aarch64
+gcc (GCC) 14.4.0
+C  ok: sizeof(void*)=8  __SIZEOF_LONG__=8
+C  arch macro: __aarch64__
+C++ ok: sum=500500 std=202002
+--- 产物 ELF 架构
+hello_c:   ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch
+hello_cpp: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch
+--- readelf 机器类型（比 file 更硬的判据）
+  Class:                             ELF64
+  Machine:                           AArch64
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:12:30Z
+########## duration_s: 7

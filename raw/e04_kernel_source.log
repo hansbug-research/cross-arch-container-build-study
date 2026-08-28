@@ -1,0 +1,118 @@
+########## experiment: e04_kernel_source
+########## title:      内核 fs/binfmt_misc.c 的版本二分与关键函数
+########## started_at: 2026-08-28T18:10:17Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   SRC="/home/zhangshaoang/cross-arch-container-build-study/sources/fulltext"
+#   echo "--- 下载 fs/binfmt_misc.c 的多个版本（用于定位 per-userns 改动落在哪个版本）"
+#   for v in v5.18 v5.19 v6.0 v6.1 v6.2 v6.3 v6.4 v6.5 v6.6 v6.7 v6.8; do
+#     f="$SRC/binfmt_misc_$v.c"
+#     [ -s "$f" ] || curl -sL --max-time 90 -o "$f" "https://raw.githubusercontent.com/torvalds/linux/$v/fs/binfmt_misc.c"
+#     printf "%-6s bytes=%-6s lines=%-5s userns_refs=%-3s sha256=%s\n" "$v" "$(stat -c%s "$f")" "$(wc -l < "$f")"     "$(grep -c 'user_namespace\|current_user_ns' "$f")" "$(sha256sum "$f" | cut -c1-64)"
+#   done
+#   echo
+#   echo "--- 二分结论：per-userns 语义首次出现的版本"
+#   prev=0
+#   for v in v5.18 v5.19 v6.0 v6.1 v6.2 v6.3 v6.4 v6.5 v6.6 v6.7 v6.8; do
+#     n=$(grep -c 'current_user_ns' "$SRC/binfmt_misc_$v.c")
+#     if [ "$prev" -eq 0 ] && [ "$n" -gt 0 ]; then echo "首次引入: $v"; fi
+#     prev=$n
+#   done
+#   echo
+#   echo "--- v6.8 中的 load_binfmt_misc()：查找语义（是否回退父 user namespace）"
+#   sed -n '/^\/\*\*$/,/^}/p' "$SRC/binfmt_misc_v6.8.c" | sed -n '/load_binfmt_misc - load the binfmt_misc/,/^}/p'
+#   echo
+#   echo "--- v6.8 中 bm_fill_super() 的实例惰性分配（决定实例何时诞生）"
+#   sed -n '/static int bm_fill_super/,/^}/p' "$SRC/binfmt_misc_v6.8.c" | grep -nE 'misc = user_ns->binfmt_misc|if \(!misc\)|kzalloc|smp_store_release|WARN_ON|->enabled = true'
+#   echo
+#   echo "--- v6.8 中 bm_put_super()：卸载时是否释放 user_ns->binfmt_misc（决定实例寿命）"
+#   sed -n '/static void bm_put_super/,/^}/p' "$SRC/binfmt_misc_v6.8.c"
+#   echo
+#   echo "--- v6.8 中 load_misc_binary() 的失败返回码（对应容器里看到的 exec format error = ENOEXEC）"
+#   sed -n '/static int load_misc_binary/,/get_binfmt_handler/p' "$SRC/binfmt_misc_v6.8.c" | head -16
+#   echo
+#   echo "--- 本机运行内核版本（决定上述哪一版语义生效）"
+#   uname -r
+########## output:
+--- 下载 fs/binfmt_misc.c 的多个版本（用于定位 per-userns 改动落在哪个版本）
+v5.18  bytes=17791  lines=836   userns_refs=0   sha256=3e666d5b792e7d3908bbd4a619d4955c71539e8cacc11ff7f1eb2c017f07b729
+v5.19  bytes=17791  lines=836   userns_refs=0   sha256=3e666d5b792e7d3908bbd4a619d4955c71539e8cacc11ff7f1eb2c017f07b729
+v6.0   bytes=17791  lines=836   userns_refs=0   sha256=3e666d5b792e7d3908bbd4a619d4955c71539e8cacc11ff7f1eb2c017f07b729
+v6.1   bytes=17791  lines=836   userns_refs=0   sha256=3e666d5b792e7d3908bbd4a619d4955c71539e8cacc11ff7f1eb2c017f07b729
+v6.2   bytes=17799  lines=836   userns_refs=0   sha256=a8e1b534d9afa9a4d07291013f6c419875e16be5c6694569b7d9f89825e46868
+v6.3   bytes=17799  lines=836   userns_refs=0   sha256=a8e1b534d9afa9a4d07291013f6c419875e16be5c6694569b7d9f89825e46868
+v6.4   bytes=17799  lines=836   userns_refs=0   sha256=a8e1b534d9afa9a4d07291013f6c419875e16be5c6694569b7d9f89825e46868
+v6.5   bytes=17799  lines=836   userns_refs=0   sha256=a8e1b534d9afa9a4d07291013f6c419875e16be5c6694569b7d9f89825e46868
+v6.6   bytes=17790  lines=835   userns_refs=0   sha256=ef02f4e2a1c6d4b586b081c444f89fc10a192479f3853f37fc55f9415a54b96c
+v6.7   bytes=26849  lines=1089  userns_refs=5   sha256=757e72d320ccc90c3289fd7d97bb7e34c047b5cb7364458e59393003ea105b50
+v6.8   bytes=26849  lines=1089  userns_refs=5   sha256=757e72d320ccc90c3289fd7d97bb7e34c047b5cb7364458e59393003ea105b50
+
+--- 二分结论：per-userns 语义首次出现的版本
+首次引入: v6.7
+
+--- v6.8 中的 load_binfmt_misc()：查找语义（是否回退父 user namespace）
+ * load_binfmt_misc - load the binfmt_misc of the caller's user namespace
+ *
+ * To be called in load_misc_binary() to load the relevant struct binfmt_misc.
+ * If a user namespace doesn't have its own binfmt_misc mount it can make use
+ * of its ancestor's binfmt_misc handlers. This mimicks the behavior of
+ * pre-namespaced binfmt_misc where all registered binfmt_misc handlers where
+ * available to all user and user namespaces on the system.
+ *
+ * Return: the binfmt_misc instance of the caller's user namespace
+ */
+static struct binfmt_misc *load_binfmt_misc(void)
+{
+	const struct user_namespace *user_ns;
+	struct binfmt_misc *misc;
+
+	user_ns = current_user_ns();
+	while (user_ns) {
+		/* Pairs with smp_store_release() in bm_fill_super(). */
+		misc = smp_load_acquire(&user_ns->binfmt_misc);
+		if (misc)
+			return misc;
+
+		user_ns = user_ns->parent;
+	}
+
+	return &init_binfmt_misc;
+}
+
+--- v6.8 中 bm_fill_super() 的实例惰性分配（决定实例何时诞生）
+12:	if (WARN_ON(user_ns != current_user_ns()))
+30:	misc = user_ns->binfmt_misc;
+31:	if (!misc) {
+38:		misc = kzalloc(sizeof(struct binfmt_misc), GFP_KERNEL);
+39:		if (!misc)
+46:		smp_store_release(&user_ns->binfmt_misc, misc);
+60:	misc->enabled = true;
+
+--- v6.8 中 bm_put_super()：卸载时是否释放 user_ns->binfmt_misc（决定实例寿命）
+static void bm_put_super(struct super_block *sb)
+{
+	struct user_namespace *user_ns = sb->s_fs_info;
+
+	sb->s_fs_info = NULL;
+	put_user_ns(user_ns);
+}
+
+--- v6.8 中 load_misc_binary() 的失败返回码（对应容器里看到的 exec format error = ENOEXEC）
+static int load_misc_binary(struct linux_binprm *bprm)
+{
+	Node *fmt;
+	struct file *interp_file = NULL;
+	int retval = -ENOEXEC;
+	struct binfmt_misc *misc;
+
+	misc = load_binfmt_misc();
+	if (!misc->enabled)
+		return retval;
+
+	fmt = get_binfmt_handler(misc, bprm);
+
+--- 本机运行内核版本（决定上述哪一版语义生效）
+6.8.0-137-generic
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:10:25Z
+########## duration_s: 8

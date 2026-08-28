@@ -1,0 +1,4 @@
+platform,arch,image,gcc,repeats,compile_median_ms,compile_min_ms,compile_max_ms,compile_slowdown,runtime_median_ms,runtime_min_ms,runtime_max_ms,runtime_slowdown
+native_x86_64,x86_64,quay.io/pypa/manylinux_2_28_x86_64,14,5,1748,1735,1802,1.0,122,118,125,1.0
+qemu_aarch64,aarch64,quay.io/pypa/manylinux_2_28_aarch64,14,5,20378,19802,20408,11.66,523,518,556,4.29
+qemu_loong64,loongarch64,ghcr.io/loong64/manylinux_2_38_loongarch64,14,5,14536,14459,15490,8.32,949,919,1155,7.78

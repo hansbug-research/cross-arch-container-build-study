@@ -1,0 +1,11 @@
+{
+  "body": "docker run --rm --platform linux/loong64 -v \"/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted\":/src:ro -v \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/loong64_wheel\":/out -w /io   \"ghcr.io/loong64/manylinux_2_38_loongarch64\" bash -c '\nset -e\necho \"container arch: $(uname -m)\"\necho \"--- 基础发行版（官方 manylinux 用 AlmaLinux，这个社区镜像用什么？）\"\ncat /etc/os-release | head -3\ngcc --version | head -1\nauditwheel --version\necho \"--- 镜像内提供的 CPython 版本\"\nls /opt/python/ | tr \"\\n\" \" \"; echo\nPY=/opt/python/cp312-cp312/bin\n$PY/python -V\nmkdir -p /io && cp -r /src/. /io/\n$PY/pip wheel . -w wheelhouse --no-deps -q\necho \"--- 未修复的 wheel\"\nls wheelhouse/\necho \"--- auditwheel show（关键：它认到哪个 manylinux 平台 tag）\"\nauditwheel show wheelhouse/*.whl\necho \"--- auditwheel repair\"\nauditwheel repair wheelhouse/*.whl -w repaired\nls repaired/\necho \"--- 安装并 import\"\n$PY/pip install -q --force-reinstall repaired/*.whl\n$PY/python -c \"import _fastsum; print(\\\"IMPORT_OK\\\", _fastsum.fastsum(1000), _fastsum.zlib_ver())\"\ncp repaired/*.whl /out/ 2>/dev/null || true\n' 2>&1\necho \"--- 落盘产物\"; ls -l \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/loong64_wheel\"",
+  "duration_s": 31,
+  "ended_at": "2026-08-28T18:20:04Z",
+  "exit_code": 0,
+  "id": "e20_loong_manylinux",
+  "log": "raw/e20_loong_manylinux.log",
+  "log_sha256": "c8272e70d0663b1d9e3c7c36df9b218ad7a7c4892f37e463d3713e8be14fb011",
+  "started_at": "2026-08-28T18:19:33Z",
+  "title": "loongarch64：manylinux wheel 构建与 auditwheel repair"
+}

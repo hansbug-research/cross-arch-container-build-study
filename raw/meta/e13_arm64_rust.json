@@ -1,0 +1,11 @@
+{
+  "body": "docker run --rm --platform linux/arm64 -v \"/home/zhangshaoang/cross-arch-container-build-study/fixtures\":/fix:ro -w /tmp   \"rust:1-slim\" bash -c '\nset -e\necho \"container arch: $(uname -m)\"\nrustc -vV | head -3\ncargo -V\ncp /fix/standalone.rs .\necho \"--- rustc 单文件\"\nrustc -O standalone.rs -o standalone && ./standalone\necho \"--- cargo（含 libc 依赖，需要访问 crates.io）\"\ncp -r /fix/rsdemo . && cd rsdemo && rm -rf target Cargo.lock\ncargo build --release 2>&1 | tail -6\n./target/release/rsdemo\necho \"--- 产物 ELF 架构（读 e_machine，不依赖 file/readelf）\"\n\nelf_machine() {\n  m=$(od -An -tx1 -j18 -N2 \"$1\" | tr -d \" \\n\")\n  case \"$m\" in\n    b700) echo \"EM_AARCH64(0xB7)\";;\n    0201) echo \"EM_LOONGARCH(0x102)\";;\n    3e00) echo \"EM_X86_64(0x3E)\";;\n    f300) echo \"EM_RISCV(0xF3)\";;\n    2800) echo \"EM_ARM(0x28)\";;\n    *)    echo \"UNKNOWN(le bytes=$m)\";;\n  esac\n}\necho \"RUST_ELF_MACHINE=$(elf_machine target/release/rsdemo)\"\ncommand -v file >/dev/null 2>&1 && file target/release/rsdemo | cut -c1-110 || echo \"(容器内无 file 命令，以 e_machine 为准)\"\n' 2>&1",
+  "duration_s": 24,
+  "ended_at": "2026-08-28T18:59:19Z",
+  "exit_code": 0,
+  "id": "e13_arm64_rust",
+  "log": "raw/e13_arm64_rust.log",
+  "log_sha256": "eb875c37380bd4c0f53a10b4c6862d355b1311faa4ad87e2da38ad6454bd1a1e",
+  "started_at": "2026-08-28T18:58:55Z",
+  "title": "aarch64：rustc 与 cargo（含 crates.io 依赖）"
+}

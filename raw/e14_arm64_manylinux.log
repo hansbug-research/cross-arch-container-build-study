@@ -1,0 +1,82 @@
+########## experiment: e14_arm64_manylinux
+########## title:      aarch64：manylinux wheel 构建与 auditwheel repair
+########## started_at: 2026-08-28T18:12:55Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   docker run --rm --platform linux/arm64 -v "/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted":/src:ro -v "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_whitelisted":/out -w /io   "quay.io/pypa/manylinux_2_28_aarch64" bash -c '
+#   set -e
+#   echo "container arch: $(uname -m)"
+#   cat /etc/os-release | head -2
+#   gcc --version | head -1
+#   auditwheel --version
+#   PY=/opt/python/cp311-cp311/bin
+#   $PY/python -V
+#   mkdir -p /io && cp -r /src/. /io/
+#   $PY/pip wheel . -w wheelhouse --no-deps -q
+#   echo "--- 未修复的 wheel（平台 tag 是 linux_aarch64，不可上传 PyPI）"
+#   ls wheelhouse/
+#   echo "--- auditwheel show"
+#   auditwheel show wheelhouse/*.whl
+#   echo "--- auditwheel repair"
+#   auditwheel repair wheelhouse/*.whl -w repaired
+#   ls repaired/
+#   echo "--- 修复后 wheel 内文件清单"
+#   $PY/python - <<PYEOF
+#   import zipfile, glob
+#   z = zipfile.ZipFile(glob.glob("repaired/*.whl")[0])
+#   for n in sorted(z.namelist()): print("  ", n)
+#   PYEOF
+#   echo "--- 安装并 import（真正执行 aarch64 扩展模块的代码）"
+#   $PY/pip install -q --force-reinstall repaired/*.whl
+#   $PY/python -c "import _fastsum; print(\"IMPORT_OK\", _fastsum.fastsum(1000), _fastsum.zlib_ver())"
+#   cp repaired/*.whl /out/ 2>/dev/null || true
+#   ' 2>&1
+#   echo "--- 落盘产物"; ls -l "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_whitelisted"
+########## output:
+container arch: aarch64
+NAME="AlmaLinux"
+VERSION="8.10 (Cerulean Leopard)"
+gcc (GCC) 14.2.1 20250110 (Red Hat 14.2.1-11)
+auditwheel 6.8.0 installed at
+/opt/_internal/pipx/venvs/auditwheel/lib/python3.12/site-packages/auditwheel
+(python 3.12)
+Python 3.11.16
+--- 未修复的 wheel（平台 tag 是 linux_aarch64，不可上传 PyPI）
+fastsum-0.1.0-cp311-cp311-linux_aarch64.whl
+--- auditwheel show
+INFO:auditwheel.wheel_abi:setting libc to glibc
+
+fastsum-0.1.0-cp311-cp311-linux_aarch64.whl is consistent with the
+following platform tag: "manylinux_2_17_aarch64".
+
+The wheel references external versioned symbols in these
+system-provided shared libraries: libc.so.6 with versions
+{'GLIBC_2.17'}
+
+The wheel requires no external shared libraries! :)
+--- auditwheel repair
+INFO:auditwheel.main_repair:Repairing fastsum-0.1.0-cp311-cp311-linux_aarch64.whl
+INFO:auditwheel.main_repair:Wheel is eligible for a higher priority tag. You requested manylinux_2_28_aarch64 but I have found this wheel is eligible for manylinux_2_17_aarch64.
+INFO:auditwheel.wheeltools:Previous filename tags: linux_aarch64
+INFO:auditwheel.wheeltools:New filename tags: manylinux_2_17_aarch64, manylinux2014_aarch64, manylinux_2_28_aarch64
+INFO:auditwheel.wheeltools:Previous WHEEL info tags: cp311-cp311-linux_aarch64
+INFO:auditwheel.wheeltools:New WHEEL info tags: cp311-cp311-manylinux_2_17_aarch64, cp311-cp311-manylinux2014_aarch64, cp311-cp311-manylinux_2_28_aarch64
+INFO:auditwheel.main_repair:
+Fixed-up wheel written to /io/repaired/fastsum-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+fastsum-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+--- 修复后 wheel 内文件清单
+   _fastsum.cpython-311-aarch64-linux-gnu.so
+   fastsum-0.1.0.dist-info/
+   fastsum-0.1.0.dist-info/METADATA
+   fastsum-0.1.0.dist-info/RECORD
+   fastsum-0.1.0.dist-info/WHEEL
+   fastsum-0.1.0.dist-info/top_level.txt
+--- 安装并 import（真正执行 aarch64 扩展模块的代码）
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+IMPORT_OK 500500 zlib=1.2.11 crc32=891568578
+--- 落盘产物
+总计 12
+-rw-r--r-- 1 zhangshaoang domain users 9570  8月 29 02:13 fastsum-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:13:39Z
+########## duration_s: 44

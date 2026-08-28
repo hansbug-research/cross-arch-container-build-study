@@ -1,0 +1,11 @@
+{
+  "body": "echo \"--- 步骤 1：确认当前处于被遮蔽状态（承接 E07）\"\ndocker run --rm --platform linux/arm64 arm64v8/alpine:3.20 uname -m 2>&1\necho\necho \"--- 步骤 2：记录重启前的 user namespace\"\n# 必须读 dockerd 自身而不是 rootlesskit：rootlesskit 父进程留在初始 userns 里\n# （inode 与 /proc/self/ns/user 相同），读它只会得到初始 userns，看不到隔离层。\n# 首轮实验正是在这里误判过，见 audit/corrections.md C4。\necho \"初始 userns（对照基准）: $(readlink /proc/self/ns/user)\"\npid=$(pgrep -u \"$USER\" -x dockerd | head -1)\nbefore=$(readlink \"/proc/$pid/ns/user\" 2>/dev/null)\necho \"dockerd pid=$pid  userns=$before\"\necho\necho \"--- 步骤 3：重启 rootless dockerd\"\nsystemctl --user reset-failed docker 2>/dev/null || true\nsystemctl --user restart docker && sleep 10\npid2=$(pgrep -u \"$USER\" -x dockerd | head -1)\nafter=$(readlink \"/proc/$pid2/ns/user\" 2>/dev/null)\necho \"dockerd pid=$pid2 userns=$after\"\necho \"userns 是否改变: $([ -n \"$before\" ] && [ -n \"$after\" ] && [ \"$before\" != \"$after\" ] && echo YES || echo \"NO_OR_UNDETERMINED(before=$before after=$after)\")\"\necho\necho \"--- 步骤 4：再测 aarch64（预期：恢复可用）\"\ndocker run --rm --platform linux/arm64 arm64v8/alpine:3.20 sh -c 'uname -m; echo NESTED_EXEC_OK' 2>&1\necho \"--- 步骤 5：再测 loongarch64\"\ndocker run --rm --platform linux/loong64 ghcr.io/loong64/debian:trixie sh -c 'uname -m; echo NESTED_EXEC_OK' 2>&1",
+  "duration_s": 12,
+  "ended_at": "2026-08-28T18:11:04Z",
+  "exit_code": 0,
+  "id": "e08_restart_recovery",
+  "log": "raw/e08_restart_recovery.log",
+  "log_sha256": "1566b32b07a027695f4db02a3f5628b919d012ef628595dea7e2df59475795c5",
+  "started_at": "2026-08-28T18:10:52Z",
+  "title": "重启 dockerd 后遮蔽消失"
+}

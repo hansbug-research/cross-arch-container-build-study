@@ -1,0 +1,11 @@
+{
+  "body": "echo \"--- 当前身份\"; id -u; id -un\necho \"--- 是否具备 root（用于声明本实验的前提）\"; [ \"$(id -u)\" -eq 0 ] && echo \"IS_ROOT=yes\" || echo \"IS_ROOT=no\"\nW=$(mktemp -d); cd \"$W\"\necho \"--- apt-get download（只下载，不安装，不需要 root）\"\napt-get download qemu-user-static 2>&1 | tail -2\nls -l qemu-user-static_*.deb | awk '{print $5, $9}'\necho \"--- dpkg-deb -x 解包（不需要 root）\"\ndpkg-deb -x qemu-user-static_*.deb ext && echo EXTRACT_OK\necho \"--- 解出的 emulator 数量与 loongarch64 是否在内\"\nls ext/usr/bin/qemu-*-static | wc -l\nls ext/usr/bin/qemu-loongarch64-static >/dev/null 2>&1 && echo \"loongarch64: YES\" || echo \"loongarch64: NO\"\necho \"--- 校验和与宿主已安装版本一致（同一个包，可交叉核对 E02）\"\nsha256sum ext/usr/bin/qemu-aarch64-static ext/usr/bin/qemu-loongarch64-static\ncd /; rm -rf \"$W\"",
+  "duration_s": 4,
+  "ended_at": "2026-08-28T18:11:08Z",
+  "exit_code": 0,
+  "id": "e10_no_root_extract",
+  "log": "raw/e10_no_root_extract.log",
+  "log_sha256": "638983cbe6097e700c70f5b6629b47fccd26f15bdada6bbc01f9c95819a3b10b",
+  "started_at": "2026-08-28T18:11:04Z",
+  "title": "非 root 用户取出 qemu 静态 emulator"
+}

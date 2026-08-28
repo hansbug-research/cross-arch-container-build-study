@@ -1,0 +1,11 @@
+{
+  "body": "for i in alpine:3.20 arm64v8/alpine:3.20 gcc:14 rust:1-slim          quay.io/pypa/manylinux_2_28_x86_64 quay.io/pypa/manylinux_2_28_aarch64 ghcr.io/loong64/debian:trixie ghcr.io/loong64/manylinux_2_38_loongarch64 tonistiigi/binfmt:latest; do\n  d=$(docker image inspect \"$i\" --format '{{index .RepoDigests 0}}' 2>/dev/null || echo \"(本地无 digest)\")\n  a=$(docker image inspect \"$i\" --format '{{.Architecture}}' 2>/dev/null || echo \"?\")\n  printf 'IMAGE=%-55s ARCH=%-12s DIGEST=%s\\n' \"$i\" \"$a\" \"$d\"\ndone",
+  "duration_s": 1,
+  "ended_at": "2026-08-28T18:31:28Z",
+  "exit_code": 0,
+  "id": "e25_image_digests",
+  "log": "raw/e25_image_digests.log",
+  "log_sha256": "ca29320805397a4e46d1b8612553d94d28f85a20d0ec67cf3cdca5084fdd9481",
+  "started_at": "2026-08-28T18:31:27Z",
+  "title": "本报告使用的全部镜像的 digest"
+}

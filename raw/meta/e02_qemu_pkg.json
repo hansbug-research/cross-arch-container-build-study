@@ -1,0 +1,11 @@
+{
+  "body": "echo \"--- apt policy\"; apt-cache policy qemu-user-static binfmt-support 2>&1 | sed 's/^/  /'\necho \"--- 已安装版本\"; dpkg-query -W -f='${Package} ${Version}\\n' qemu-user-static binfmt-support 2>&1\necho \"--- qemu-<arch>-static 目标清单\"\nls /usr/bin/qemu-*-static 2>/dev/null | sed 's|.*/qemu-||; s|-static$||' | sort | tr '\\n' ' '; echo\n# 其中若干是别名符号链接（如 qemu-arm64-static -> qemu-aarch64-static），\n# 「入口数」与「不同 emulator 数」不是一回事，分开统计以免正文表述含糊\necho \"ENTRY_COUNT=$(ls /usr/bin/qemu-*-static | wc -l)\"\necho \"ALIAS_COUNT=$(find /usr/bin -maxdepth 1 -name 'qemu-*-static' -type l | wc -l)\"\necho \"DISTINCT_EMULATOR_COUNT=$(find /usr/bin -maxdepth 1 -name 'qemu-*-static' -type f | wc -l)\"\necho \"--- 别名清单\"\nfind /usr/bin -maxdepth 1 -name 'qemu-*-static' -type l -printf '%f -> %l\\n' | sort\necho \"--- 其中是否包含 loongarch64\"\nls /usr/bin/qemu-loongarch64-static >/dev/null 2>&1 && echo \"loongarch64: YES\" || echo \"loongarch64: NO\"\necho \"--- qemu 版本自述\"\n/usr/bin/qemu-aarch64-static --version 2>&1 | head -1\n/usr/bin/qemu-loongarch64-static --version 2>&1 | head -1\necho \"--- 二进制属性与校验和\"\nfor a in aarch64 loongarch64; do\n  file /usr/bin/qemu-$a-static | cut -c1-120\n  sha256sum /usr/bin/qemu-$a-static\ndone\necho \"--- binfmt.d 注册模板\"\nls /usr/lib/binfmt.d/ | tr '\\n' ' '; echo\necho \"--- aarch64 / loongarch64 模板内容（注意末尾 flags）\"\ncat /usr/lib/binfmt.d/qemu-aarch64.conf /usr/lib/binfmt.d/qemu-loongarch64.conf\necho \"--- 注册用的 interpreter 是什么（是脚本还是静态 ELF？这一点决定容器内是否需要额外挂载）\"\nls -l /usr/libexec/qemu-binfmt/aarch64-binfmt-P\nfile -L /usr/libexec/qemu-binfmt/aarch64-binfmt-P | cut -c1-120",
+  "duration_s": 1,
+  "ended_at": "2026-08-28T19:04:32Z",
+  "exit_code": 0,
+  "id": "e02_qemu_pkg",
+  "log": "raw/e02_qemu_pkg.log",
+  "log_sha256": "755a41c1ef6e90f4c34a3ee0b5d3f40e7c15ff57064a03166fed222fb465e8b9",
+  "started_at": "2026-08-28T19:04:31Z",
+  "title": "qemu-user-static 包与目标架构清单"
+}

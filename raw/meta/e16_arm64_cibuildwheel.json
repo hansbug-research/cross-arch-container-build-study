@@ -1,0 +1,11 @@
+{
+  "body": "export CIBW_ARCHS=aarch64\nexport CIBW_BUILD='cp311-manylinux*'\nexport CIBW_MANYLINUX_AARCH64_IMAGE=quay.io/pypa/manylinux_2_28_aarch64\nexport CIBW_TEST_COMMAND='python -c \"import _fastsum;print(\\\"CIBW_TEST_OK\\\",_fastsum.fastsum(1000),_fastsum.zlib_ver())\"'\necho \"--- cibuildwheel 版本与宿主 Python\"\n\"/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/pip\" show cibuildwheel 2>/dev/null | grep -E '^(Name|Version)'\n\"/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/python\" -V\necho \"--- cibuildwheel 自己识别到的构建标识\"\n\"/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/cibuildwheel\" --platform linux --archs aarch64 --print-build-identifiers \"/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted\"\necho \"--- 执行\"\nrm -rf \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel\"/*\n\"/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/cibuildwheel\" --platform linux --output-dir \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel\" \"/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted\"\necho \"--- 产物\"\nls -l \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel\"\n# 硬判据：没有产出 wheel 即实验失败，不允许以 rc=0 结束\nls \"/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel\"/*.whl >/dev/null 2>&1 || { echo \"FAIL: 未产出任何 wheel\"; exit 1; }",
+  "duration_s": 60,
+  "ended_at": "2026-08-28T18:33:53Z",
+  "exit_code": 0,
+  "id": "e16_arm64_cibuildwheel",
+  "log": "raw/e16_arm64_cibuildwheel.log",
+  "log_sha256": "d71e4a9c7881f8dcb0525277da3f6357b0da101d54410f1d7fb6c3278728697a",
+  "started_at": "2026-08-28T18:32:53Z",
+  "title": "aarch64：cibuildwheel 端到端（含容器内测试步骤）"
+}

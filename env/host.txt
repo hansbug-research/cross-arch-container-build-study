@@ -1,0 +1,95 @@
+########## experiment: e01_host_env
+########## title:      宿主环境指纹
+########## started_at: 2026-08-28T18:10:17Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   echo "--- uname"; uname -srvmo
+#   echo "--- distro"; (lsb_release -a 2>/dev/null || cat /etc/os-release)
+#   echo "--- cpu"; nproc; grep -m1 'model name' /proc/cpuinfo
+#   echo "--- mem(GiB)"; awk '/MemTotal/{printf "%.1f\n",$2/1048576}' /proc/meminfo
+#   echo "--- kernel binfmt config"
+#   for f in /boot/config-$(uname -r) /proc/config.gz; do
+#     [ -r "$f" ] || continue
+#     case "$f" in *.gz) zgrep -E 'BINFMT_MISC|CONFIG_USER_NS' "$f";; *) grep -E 'BINFMT_MISC|CONFIG_USER_NS' "$f";; esac
+#   done
+#   echo "--- apparmor unprivileged userns restriction"
+#   sysctl kernel.apparmor_restrict_unprivileged_userns 2>&1 || echo "(sysctl 不存在)"
+#   echo "--- docker version"; docker version
+#   echo "--- docker info (节选)"
+#   docker info 2>/dev/null | grep -iE 'server version|storage driver|cgroup|rootless|docker root dir|http proxy|https proxy|no proxy|username'
+#   echo "--- rootless 判定"; docker info 2>/dev/null | grep -q rootless && echo "ROOTLESS=yes" || echo "ROOTLESS=no"
+#   echo "--- systemd user docker unit"; systemctl --user is-active docker; systemctl --user is-enabled docker 2>&1
+#   echo "--- system-level docker.service 状态（rootful 是否可用）"; systemctl is-enabled docker.service 2>&1 || true
+########## output:
+--- uname
+Linux 6.8.0-137-generic #137-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 17 20:28:23 UTC 2026 x86_64 GNU/Linux
+--- distro
+Distributor ID:	Ubuntu
+Description:	Ubuntu 24.04.3 LTS
+Release:	24.04
+Codename:	noble
+--- cpu
+16
+model name	: 11th Gen Intel(R) Core(TM) i7-11700 @ 2.50GHz
+--- mem(GiB)
+62.6
+--- kernel binfmt config
+CONFIG_USER_NS=y
+CONFIG_BINFMT_MISC=m
+--- apparmor unprivileged userns restriction
+kernel.apparmor_restrict_unprivileged_userns = 1
+--- docker version
+Client: Docker Engine - Community
+ Version:           29.7.1
+ API version:       1.55
+ Go version:        go1.26.5
+ Git commit:        e9452d6
+ Built:             Fri Jul 31 17:06:34 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.7.1
+  API version:      1.55 (minimum version 1.40)
+  Go version:       go1.26.5
+  Git commit:       c5b8ce9
+  Built:            Fri Jul 31 17:06:34 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.2.6
+  GitCommit:        11ce9d5f3c68c941867e82890e93e815c1304f1b
+ runc:
+  Version:          1.3.6
+  GitCommit:        v1.3.6-0-g491b69ba
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+ rootlesskit:
+  Version:          3.0.2
+  ApiVersion:       1.1.2
+  NetworkDriver:    gvisor-tap-vsock
+  PortDriver:       builtin
+  StateDir:         /run/user/101614158/dockerd-rootless
+--- docker info (节选)
+ Server Version: 29.7.1
+ Storage Driver: overlayfs
+ Cgroup Driver: systemd
+ Cgroup Version: 2
+  rootless
+  cgroupns
+ Docker Root Dir: /home/zhangshaoang/.local/share/docker
+ HTTP Proxy: http://127.0.0.1:17777
+ HTTPS Proxy: http://127.0.0.1:17777
+ No Proxy: localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,*.local,mirrors.tuna.tsinghua.edu.cn
+--- rootless 判定
+ROOTLESS=yes
+--- systemd user docker unit
+active
+enabled
+--- system-level docker.service 状态（rootful 是否可用）
+masked
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:10:17Z
+########## duration_s: 0

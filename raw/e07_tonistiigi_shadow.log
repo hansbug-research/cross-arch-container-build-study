@@ -1,0 +1,74 @@
+########## experiment: e07_tonistiigi_shadow
+########## title:      tonistiigi/binfmt 在 rootless Docker 上的净效果
+########## started_at: 2026-08-28T18:10:50Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   echo "--- 步骤 0：dockerd 已重启，确认干净 userns 下 aarch64 可用"
+#   docker run --rm --platform linux/arm64 arm64v8/alpine:3.20 uname -m 2>&1
+#   echo
+#   echo "--- 步骤 1：执行社区标准命令"
+#   docker run --rm --privileged tonistiigi/binfmt --install arm64,loong64 2>&1
+#   echo
+#   echo "--- 步骤 2：容器已退出，立刻向同一个 daemon 查询它自报的 emulator 列表"
+#   docker run --rm --privileged tonistiigi/binfmt 2>&1
+#   echo
+#   echo "--- 步骤 3：宿主 initial userns 未被改动"
+#   ls /proc/sys/fs/binfmt_misc/ | grep -c '^qemu-'
+#   echo
+#   echo "--- 步骤 4：测 aarch64（预期：本来可用，现在 ENOEXEC）"
+#   docker run --rm --platform linux/arm64 arm64v8/alpine:3.20 uname -m 2>&1
+#   echo "--- 步骤 5：测 loongarch64"
+#   docker run --rm --platform linux/loong64 ghcr.io/loong64/debian:trixie uname -m 2>&1
+#   echo
+#   echo "--- 步骤 6：观察被遗留的实例内容（再 mount 一次拿到的是同一个实例，因此可安全观察）"
+#   docker run --rm --privileged alpine:3.20 sh -c '
+#     mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc
+#     echo "条目： $(ls /proc/sys/fs/binfmt_misc/ | tr "\n" " ")"' 2>&1
+########## output:
+--- 步骤 0：dockerd 已重启，确认干净 userns 下 aarch64 可用
+aarch64
+
+--- 步骤 1：执行社区标准命令
+installing: arm64 OK
+installing: loong64 OK
+{
+  "supported": [
+    "linux/amd64",
+    "linux/amd64/v2",
+    "linux/amd64/v3",
+    "linux/amd64/v4",
+    "linux/arm64",
+    "linux/386",
+    "linux/loong64"
+  ],
+  "emulators": [
+    "qemu-aarch64",
+    "qemu-loongarch64"
+  ]
+}
+
+--- 步骤 2：容器已退出，立刻向同一个 daemon 查询它自报的 emulator 列表
+{
+  "supported": [
+    "linux/amd64",
+    "linux/amd64/v2",
+    "linux/amd64/v3",
+    "linux/amd64/v4",
+    "linux/386"
+  ],
+  "emulators": null
+}
+
+--- 步骤 3：宿主 initial userns 未被改动
+29
+
+--- 步骤 4：测 aarch64（预期：本来可用，现在 ENOEXEC）
+exec /bin/uname: exec format error
+--- 步骤 5：测 loongarch64
+exec /usr/bin/uname: exec format error
+
+--- 步骤 6：观察被遗留的实例内容（再 mount 一次拿到的是同一个实例，因此可安全观察）
+条目： register status 
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:10:52Z
+########## duration_s: 2

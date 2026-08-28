@@ -1,0 +1,151 @@
+########## experiment: e15_arm64_bundle
+########## title:      aarch64：auditwheel graft 非白名单库并改写 RPATH
+########## started_at: 2026-08-28T18:13:39Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   docker run --rm --platform linux/arm64 -v "/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_bundled":/src:ro -v "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_bundled":/out -w /io   "quay.io/pypa/manylinux_2_28_aarch64" bash -c '
+#   set -e
+#   echo "container arch: $(uname -m)"
+#   patchelf --version || true
+#   mkdir -p /io /opt/mylib && cp -r /src/. /io/
+#   echo "--- 构造一个不在 manylinux 白名单里的共享库"
+#   gcc -O2 -fPIC -shared -Wl,-soname,libmycompute.so.1 -o /opt/mylib/libmycompute.so.1 src/mycompute.c
+#   ln -sf libmycompute.so.1 /opt/mylib/libmycompute.so
+#   sha256sum /opt/mylib/libmycompute.so.1
+#   PY=/opt/python/cp311-cp311/bin
+#   $PY/pip wheel . -w wh --no-deps -q
+#   echo "--- auditwheel show：应报告缺少外部库"
+#   auditwheel show wh/*.whl
+#   echo "--- auditwheel repair（需要 LD_LIBRARY_PATH 指向该库）"
+#   LD_LIBRARY_PATH=/opt/mylib auditwheel repair wh/*.whl -w rep
+#   ls rep/
+#   echo "--- wheel 内被 graft 的库（文件名带哈希后缀 = auditwheel 的防冲突改名）"
+#   $PY/python - <<PYEOF
+#   import zipfile, glob
+#   z = zipfile.ZipFile(glob.glob("rep/*.whl")[0])
+#   for n in sorted(z.namelist()):
+#       if n.endswith(".so") or ".so." in n: print("  ", n)
+#   PYEOF
+#   echo "--- 判据：删除宿主侧的库，再安装并 import"
+#   rm -rf /opt/mylib
+#   $PY/pip install -q --force-reinstall rep/*.whl
+#   $PY/python -c "import _ext; print(\"IMPORT_OK_AFTER_HOST_LIB_REMOVED\", _ext.s(1000), _ext.tag())"
+#   echo "--- 确认扩展模块的 RUNPATH 已被改写"
+#   $PY/python -c "import _ext,os;print(_ext.__file__)" > /tmp/p
+#   patchelf --print-rpath "$(cat /tmp/p)"
+#   cp rep/*.whl /out/ 2>/dev/null || true
+#   ' 2>&1
+#   echo "--- 落盘产物"; ls -l "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_bundled"
+########## output:
+container arch: aarch64
+patchelf 0.19.1
+--- 构造一个不在 manylinux 白名单里的共享库
+c42a52215a6dc57fa3d798fb7a689a1f3cedcbe1e72d7f11a666eb2471c2a948  /opt/mylib/libmycompute.so.1
+--- auditwheel show：应报告缺少外部库
+INFO:auditwheel.wheel_abi:setting libc to glibc
+
+extbundle-0.1.0-cp311-cp311-linux_aarch64.whl is consistent with the
+following platform tag: "linux_aarch64".
+
+The wheel references external versioned symbols in these
+system-provided shared libraries: libc.so.6 with versions
+{'GLIBC_2.17'}
+
+The following external shared libraries are required by the wheel:
+{
+    "libmycompute.so.1": "/opt/mylib/libmycompute.so.1"
+}
+
+In order to achieve the tag platform tag 'manylinux_2_41_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_40_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_39_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_38_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_37_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_36_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_35_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_34_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_31_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_28_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_27_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_26_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_24_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+
+In order to achieve the tag platform tag 'manylinux_2_17_aarch64' the
+following shared library dependencies will need to be eliminated:
+
+libmycompute.so.1
+--- auditwheel repair（需要 LD_LIBRARY_PATH 指向该库）
+INFO:auditwheel.main_repair:Repairing extbundle-0.1.0-cp311-cp311-linux_aarch64.whl
+INFO:auditwheel.main_repair:Wheel is eligible for a higher priority tag. You requested manylinux_2_28_aarch64 but I have found this wheel is eligible for manylinux_2_17_aarch64.
+INFO:auditwheel.wheeltools:Previous filename tags: linux_aarch64
+INFO:auditwheel.wheeltools:New filename tags: manylinux_2_17_aarch64, manylinux2014_aarch64, manylinux_2_28_aarch64
+INFO:auditwheel.wheeltools:Previous WHEEL info tags: cp311-cp311-linux_aarch64
+INFO:auditwheel.wheeltools:New WHEEL info tags: cp311-cp311-manylinux_2_17_aarch64, cp311-cp311-manylinux2014_aarch64, cp311-cp311-manylinux_2_28_aarch64
+INFO:auditwheel.main_repair:
+Fixed-up wheel written to /io/rep/extbundle-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+extbundle-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+--- wheel 内被 graft 的库（文件名带哈希后缀 = auditwheel 的防冲突改名）
+   _ext.cpython-311-aarch64-linux-gnu.so
+   extbundle.libs/libmycompute-c42a5221.so.1
+--- 判据：删除宿主侧的库，再安装并 import
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+IMPORT_OK_AFTER_HOST_LIB_REMOVED 500500 mycompute-v1
+--- 确认扩展模块的 RUNPATH 已被改写
+$ORIGIN/extbundle.libs
+--- 落盘产物
+总计 16
+-rw-r--r-- 1 zhangshaoang domain users 13872  8月 29 02:14 extbundle-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:14:18Z
+########## duration_s: 39

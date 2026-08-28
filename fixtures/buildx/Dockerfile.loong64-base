@@ -1,0 +1,5 @@
+FROM ghcr.io/loong64/debian:trixie
+RUN echo "built-for: $(uname -m)" > /arch.txt && apt-get update -qq && apt-get install -y -qq gcc >/dev/null
+COPY hello.c /hello.c
+RUN gcc -O2 -o /hello /hello.c && /hello
+CMD ["/hello"]

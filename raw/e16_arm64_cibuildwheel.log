@@ -1,0 +1,263 @@
+########## experiment: e16_arm64_cibuildwheel
+########## title:      aarch64：cibuildwheel 端到端（含容器内测试步骤）
+########## started_at: 2026-08-28T18:32:53Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   export CIBW_ARCHS=aarch64
+#   export CIBW_BUILD='cp311-manylinux*'
+#   export CIBW_MANYLINUX_AARCH64_IMAGE=quay.io/pypa/manylinux_2_28_aarch64
+#   export CIBW_TEST_COMMAND='python -c "import _fastsum;print(\"CIBW_TEST_OK\",_fastsum.fastsum(1000),_fastsum.zlib_ver())"'
+#   echo "--- cibuildwheel 版本与宿主 Python"
+#   "/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/pip" show cibuildwheel 2>/dev/null | grep -E '^(Name|Version)'
+#   "/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/python" -V
+#   echo "--- cibuildwheel 自己识别到的构建标识"
+#   "/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/cibuildwheel" --platform linux --archs aarch64 --print-build-identifiers "/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted"
+#   echo "--- 执行"
+#   rm -rf "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel"/*
+#   "/home/zhangshaoang/cross-arch-container-build-study/.venv-cibw/bin/cibuildwheel" --platform linux --output-dir "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel" "/home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted"
+#   echo "--- 产物"
+#   ls -l "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel"
+#   # 硬判据：没有产出 wheel 即实验失败，不允许以 rc=0 结束
+#   ls "/home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel"/*.whl >/dev/null 2>&1 || { echo "FAIL: 未产出任何 wheel"; exit 1; }
+########## output:
+--- cibuildwheel 版本与宿主 Python
+Name: cibuildwheel
+Version: 4.2.0
+Python 3.12.3
+--- cibuildwheel 自己识别到的构建标识
+cp311-manylinux_aarch64
+--- 执行
+
+     _ _       _ _   _       _           _
+ ___|_| |_ _ _|_| |_| |_ _ _| |_ ___ ___| |
+|  _| | . | | | | | . | | | |   | -_| -_| |
+|___|_|___|___|_|_|___|_____|_|_|___|___|_|
+
+cibuildwheel version 4.2.0
+
+Build options:
+  platform: linux
+  allow_empty: False
+  architectures: aarch64
+  build_selector: 
+    build_config: cp311-manylinux*
+    skip_config: 
+    requires_python: None
+    enable: []
+  output_dir: /home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel
+  package_dir: /home/zhangshaoang/cross-arch-container-build-study/fixtures/cext_whitelisted
+  test_selector: 
+    skip_config:
+  audit_command: 
+    abi3audit --strict --report {abi3_wheel}
+  audit_requires: 
+    abi3audit
+  before_all: 
+  before_build: 
+  before_test: 
+  build_frontend: build
+  build_verbosity: 0
+  config_settings: 
+  container_engine: docker
+  dependency_constraints: pinned
+  environment: 
+  manylinux_images: 
+    x86_64: quay.io/pypa/manylinux_2_28_x86_64@sha256:012f4a50472412f18bb2b450c1cce7158434cfae4ae878591c2748a13a30c2be
+    i686: quay.io/pypa/manylinux_2_28_i686@sha256:605a71b7fa720562ad76147860e33d97b2a884ca9d5a454b2f7f353caec40ded
+    pypy_x86_64: quay.io/pypa/manylinux_2_28_x86_64@sha256:012f4a50472412f18bb2b450c1cce7158434cfae4ae878591c2748a13a30c2be
+    aarch64: quay.io/pypa/manylinux_2_28_aarch64
+    ppc64le: quay.io/pypa/manylinux_2_28_ppc64le@sha256:ad99a0b35b8820b0ccd1d117e23097da224df11c98f19e2783735d5b7e717526
+    s390x: quay.io/pypa/manylinux_2_28_s390x@sha256:43b1c58ab1a37f3bf45d65026c968be18f2a4dddd4f923291d1122b3e42380da
+    armv7l: quay.io/pypa/manylinux_2_31_armv7l@sha256:bbd7f67c0fc2a9541ed462a41bd9abbfa696801483533ba44ec5fe3120e8cda6
+    riscv64: quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866
+    pypy_aarch64: quay.io/pypa/manylinux_2_28_aarch64@sha256:52e4da6e9348db7cd0b529a827623b62b7c1fe867ba515ae752fa13d41f7f46e
+    pypy_i686: quay.io/pypa/manylinux_2_28_i686@sha256:605a71b7fa720562ad76147860e33d97b2a884ca9d5a454b2f7f353caec40ded
+  musllinux_images: 
+    x86_64: quay.io/pypa/musllinux_1_2_x86_64@sha256:f130bd3e3aebb39abcdec28a89f987f0d31b52d74bac5852318303698e9a5033
+    i686: quay.io/pypa/musllinux_1_2_i686@sha256:2ccf31ab3685cf8952f2d9251f79a29c7ffcb663bbc58c10b2317a15a86ac96d
+    aarch64: quay.io/pypa/musllinux_1_2_aarch64@sha256:1fa8dcacab5e13769abb36028f98bd2c0a1af4dbde492505f774d7f0ce01e87f
+    ppc64le: quay.io/pypa/musllinux_1_2_ppc64le@sha256:0acbe90fc63807d3ce52249d1d21e5625fe105aee7f3de60583b8485d82401c8
+    s390x: quay.io/pypa/musllinux_1_2_s390x@sha256:aec126e37ce315e724217342bb62533cbfeae88b4ed5aa2a8bfd5ee4a4a1ca77
+    armv7l: quay.io/pypa/musllinux_1_2_armv7l@sha256:fd4998e62ec4476d76d7b180b523e21ac7557d7f41f1b1e7d02ced21a3eee8b5
+    riscv64: quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
+  pyodide_version: None
+  repair_command: auditwheel repair -w {dest_dir} {wheel}
+  test_command: python -c "import _fastsum;print(\"CIBW_TEST_OK\",_fastsum.fastsum(1000),_fastsum.zlib_ver())"
+  test_environment: 
+  test_extras: 
+  test_groups: 
+  test_requires: 
+  test_runtime: 
+    args: ()
+  test_sources: 
+  xbuild_files: 
+    numpy: ['numpy/_core/include/numpy/_numpyconfig.h', 'numpy/_core/include/numpy/numpyconfig.h', 'numpy/_core/lib/libnpymath.a', 'numpy/random/lib/libnpyrandom.a']
+  xbuild_tools: None
+
+Cache folder: /home/zhangshaoang/.cache/cibuildwheel
+
+1 build selected:
+cp311-manylinux_aarch64
+
+Here we go!
+
+Starting container image quay.io/pypa/manylinux_2_28_aarch64...
+
+info: This container will host the build for cp311-manylinux_aarch64...
++ docker version -f '{{json .}}'
++ docker image inspect quay.io/pypa/manylinux_2_28_aarch64 --format '{{.Os}}/{{.Architecture}}'
+cc9f4bd19079d076c2b603506830676ecf3d20d818e4f487cbd95cb150b091ea
+    + /bin/true
+    + mkdir -p /project
+    + manylinux-interpreters --help
+    + manylinux-interpreters ensure cp311-cp311
+'cp311-cp311' already installed at '/opt/python/cp311-cp311'
+
+                                                                       ✓ 3.80s
+Copying project into container...
+
+    + mkdir -p /project
+
+                                                                       ✓ 0.24s
+
+Building cp311-manylinux_aarch64 wheel
+CPython 3.11 manylinux aarch64
+
+Setting up build environment...
+
+    + mkdir -p /
+    + /opt/python/cp39-cp39/bin/python -c 'import sys, json, os; json.dump(os.environ.copy(), sys.stdout)'
+    + which python
+    + python -V -V
+Python 3.11.16 (main, Aug 15 2026, 08:15:24) [GCC 14.2.1 20250110 (Red Hat 14.2.1-11)]
+    + which pip
+
+                                                                       ✓ 1.40s
+Building wheel...
+
+    + rm -rf /tmp/cibuildwheel/built_wheel
+    + mkdir -p /tmp/cibuildwheel/built_wheel
+    + python -m build /project/fixtures/cext_whitelisted --wheel --outdir=/tmp/cibuildwheel/built_wheel
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - setuptools>=64
+  - wheel
+* Getting build dependencies for wheel...
+running egg_info
+creating fastsum.egg-info
+writing fastsum.egg-info/PKG-INFO
+writing dependency_links to fastsum.egg-info/dependency_links.txt
+writing top-level names to fastsum.egg-info/top_level.txt
+writing manifest file 'fastsum.egg-info/SOURCES.txt'
+reading manifest file 'fastsum.egg-info/SOURCES.txt'
+writing manifest file 'fastsum.egg-info/SOURCES.txt'
+* Building wheel...
+running bdist_wheel
+running build
+running build_ext
+building '_fastsum' extension
+gcc -pthread -Wsign-compare -DNDEBUG -g -fwrapv -O3 -Wall -fPIC -I/tmp/build-env-weeelk52/include -I/opt/_internal/cpython-3.11.16/include/python3.11 -c src/_fastsum.c -o build/temp.linux-aarch64-cpython-311/src/_fastsum.o
+gcc -pthread -shared build/temp.linux-aarch64-cpython-311/src/_fastsum.o -lz -o build/lib.linux-aarch64-cpython-311/_fastsum.cpython-311-aarch64-linux-gnu.so
+installing to build/bdist.linux-aarch64/wheel
+running install
+running install_lib
+creating build/bdist.linux-aarch64/wheel
+copying build/lib.linux-aarch64-cpython-311/_fastsum.cpython-311-aarch64-linux-gnu.so -> build/bdist.linux-aarch64/wheel/.
+running install_egg_info
+running egg_info
+writing fastsum.egg-info/PKG-INFO
+writing dependency_links to fastsum.egg-info/dependency_links.txt
+writing top-level names to fastsum.egg-info/top_level.txt
+reading manifest file 'fastsum.egg-info/SOURCES.txt'
+writing manifest file 'fastsum.egg-info/SOURCES.txt'
+Copying fastsum.egg-info to build/bdist.linux-aarch64/wheel/./fastsum-0.1.0-py3.11.egg-info
+running install_scripts
+creating build/bdist.linux-aarch64/wheel/fastsum-0.1.0.dist-info/WHEEL
+creating '/tmp/cibuildwheel/built_wheel/.tmp-0gic7fpv/fastsum-0.1.0-cp311-cp311-linux_aarch64.whl' and adding 'build/bdist.linux-aarch64/wheel' to it
+adding '_fastsum.cpython-311-aarch64-linux-gnu.so'
+adding 'fastsum-0.1.0.dist-info/METADATA'
+adding 'fastsum-0.1.0.dist-info/WHEEL'
+adding 'fastsum-0.1.0.dist-info/top_level.txt'
+adding 'fastsum-0.1.0.dist-info/RECORD'
+removing build/bdist.linux-aarch64/wheel
+Successfully built fastsum-0.1.0-cp311-cp311-linux_aarch64.whl
+    + /opt/python/cp39-cp39/bin/python -c 'import sys, json, glob; json.dump(glob.glob('"'"'/tmp/cibuildwheel/built_wheel/*.whl'"'"'), sys.stdout)'
+    + rm -rf /tmp/cibuildwheel/repaired_wheel
+    + mkdir -p /tmp/cibuildwheel/repaired_wheel
+
+                                                                      ✓ 27.59s
+Repairing wheel...
+
+    + sh -c 'auditwheel repair -w /tmp/cibuildwheel/repaired_wheel /tmp/cibuildwheel/built_wheel/fastsum-0.1.0-cp311-cp311-linux_aarch64.whl'
+INFO:auditwheel.main_repair:Repairing fastsum-0.1.0-cp311-cp311-linux_aarch64.whl
+INFO:auditwheel.main_repair:Wheel is eligible for a higher priority tag. You requested manylinux_2_28_aarch64 but I have found this wheel is eligible for manylinux_2_17_aarch64.
+INFO:auditwheel.wheeltools:Previous filename tags: linux_aarch64
+INFO:auditwheel.wheeltools:New filename tags: manylinux_2_17_aarch64, manylinux2014_aarch64, manylinux_2_28_aarch64
+INFO:auditwheel.wheeltools:Previous WHEEL info tags: cp311-cp311-linux_aarch64
+INFO:auditwheel.wheeltools:New WHEEL info tags: cp311-cp311-manylinux_2_17_aarch64, cp311-cp311-manylinux2014_aarch64, cp311-cp311-manylinux_2_28_aarch64
+INFO:auditwheel.main_repair:
+Fixed-up wheel written to /tmp/cibuildwheel/repaired_wheel/fastsum-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+    + /opt/python/cp39-cp39/bin/python -c 'import sys, json, glob; json.dump(glob.glob('"'"'/tmp/cibuildwheel/repaired_wheel/*.whl'"'"'), sys.stdout)'
+
+                                                                       ✓ 4.54s
+No audit required for this wheel, as it is not abi3
+Testing wheel...
+
+    + pip install virtualenv -c /constraints.txt
+Collecting virtualenv
+  Downloading virtualenv-21.7.1-py3-none-any.whl.metadata (3.5 kB)
+Collecting distlib<1,>=0.3.7 (from virtualenv)
+  Downloading distlib-0.4.3-py2.py3-none-any.whl.metadata (5.3 kB)
+Collecting filelock<4,>=3.24.2 (from virtualenv)
+  Downloading filelock-3.32.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting platformdirs<5,>=3.9.1 (from virtualenv)
+  Downloading platformdirs-4.11.0-py3-none-any.whl.metadata (5.5 kB)
+Collecting python-discovery>=1.4.2 (from virtualenv)
+  Downloading python_discovery-1.5.1-py3-none-any.whl.metadata (5.0 kB)
+Downloading virtualenv-21.7.1-py3-none-any.whl (5.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.5/5.5 MB 5.9 MB/s  0:00:01
+Downloading distlib-0.4.3-py2.py3-none-any.whl (470 kB)
+Downloading filelock-3.32.2-py3-none-any.whl (98 kB)
+Downloading platformdirs-4.11.0-py3-none-any.whl (23 kB)
+Downloading python_discovery-1.5.1-py3-none-any.whl (35 kB)
+Installing collected packages: distlib, platformdirs, filelock, python-discovery, virtualenv
+
+Successfully installed distlib-0.4.3 filelock-3.32.2 platformdirs-4.11.0 python-discovery-1.5.1 virtualenv-21.7.1
+    + mktemp -d
+    + python -m virtualenv --no-periodic-update --pip=embed --no-setuptools /tmp/tmp.DRQEWBlK6U/venv
+created virtual environment CPython3.11.16.final.0-64-arm64 in 1208ms
+  creator CPython3Posix(dest=/tmp/tmp.DRQEWBlK6U/venv, clear=False, no_vcs_ignore=False, global=False)
+  seeder FromAppData(download=False, pip=embed, via=copy, app_data_dir=/root/.cache/virtualenv)
+    added seed packages: pip==26.2
+  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator,XonshActivator
+    + pip install /tmp/cibuildwheel/repaired_wheel/fastsum-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+Processing /tmp/cibuildwheel/repaired_wheel/fastsum-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+Installing collected packages: fastsum
+Successfully installed fastsum-0.1.0
+    + mkdir -p /tmp/tmp.DRQEWBlK6U/test_cwd
+    + mkdir -p /tmp/tmp.DRQEWBlK6U/test_cwd
+    + sh -c 'python -c "import _fastsum;print(\"CIBW_TEST_OK\",_fastsum.fastsum(1000),_fastsum.zlib_ver())"'
+CIBW_TEST_OK 500500 zlib=1.2.11 crc32=891568578
+    + rm -rf /tmp/tmp.DRQEWBlK6U
+    + mkdir -p /output
+    + mv /tmp/cibuildwheel/repaired_wheel/fastsum-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl /output
+
+                                                                      ✓ 21.31s
+
+✓ cp311-manylinux_aarch64 finished in 54 seconds
+Copying wheels back to host...
+
++ docker cp cibuildwheel-0cd0a5ae-5192-486f-9698-fd72c07b0f68:/output/. /home/zhangshaoang/cross-arch-container-build-study/raw/artifacts/arm64_cibuildwheel
+
+                                                                       ✓ 0.01s
+
+1 wheel produced in 59 seconds
+
+  cp311-manylinux_aarch64: fastsum-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl 9.6 kB in 54 seconds, SHA256=2076f1af61e5d1bf6d32133543348f14cfca96dc4c7147425b2db6c84985a7d3
+
+--- 产物
+总计 12
+-rw-r--r-- 1 zhangshaoang domain users 9591  8月 29 02:33 fastsum-0.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:33:53Z
+########## duration_s: 60

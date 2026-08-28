@@ -1,0 +1,26 @@
+experiment_id,title,started_at,duration_s,exit_code,log,log_sha256
+e01_host_env,宿主环境指纹,2026-08-28T18:10:17Z,0,0,raw/e01_host_env.log,1af40be46b2c6aab1bf64318f714b4db0ccd42f78c8df48ddbfb7786561e377c
+e02_qemu_pkg,qemu-user-static 包与目标架构清单,2026-08-28T19:04:31Z,1,0,raw/e02_qemu_pkg.log,755a41c1ef6e90f4c34a3ee0b5d3f40e7c15ff57064a03166fed222fb465e8b9
+e03_binfmt_host_state,宿主 binfmt_misc 状态与直接执行对照,2026-08-28T18:10:17Z,0,0,raw/e03_binfmt_host_state.log,505eeca1e1d45a97d77216e344daae5036db1ac14496cfa582efab1f7945b43d
+e04_kernel_source,内核 fs/binfmt_misc.c 的版本二分与关键函数,2026-08-28T18:10:17Z,8,0,raw/e04_kernel_source.log,ab2bce4cfff7b5da8afa7a34939e1951967e1c05086041ea03a9653325613dcb
+e05_fresh_userns,全新 userns：宿主注册是否经父 ns 回退生效,2026-08-28T18:10:41Z,1,0,raw/e05_fresh_userns.log,c059db20557e314fb435fdc73429fd36a54c282b65eca5368a56464896bceec6
+e06_mount_only_shadow,仅 mount 一次即遮蔽父 ns 回退,2026-08-28T18:10:42Z,2,0,raw/e06_mount_only_shadow.log,6b6f44ffe38f35ff4ec0dfea9d048dcbc699f38b2143f6b8b889789df645641d
+e07_tonistiigi_shadow,tonistiigi/binfmt 在 rootless Docker 上的净效果,2026-08-28T18:10:50Z,2,0,raw/e07_tonistiigi_shadow.log,e23a235af15050503f7970db1adb5c6bed3ccb4fdcbcc6126941a3b8e51ccee5
+e08_restart_recovery,重启 dockerd 后遮蔽消失,2026-08-28T18:10:52Z,12,0,raw/e08_restart_recovery.log,1566b32b07a027695f4db02a3f5628b919d012ef628595dea7e2df59475795c5
+e09_keeper,keeper 方案与韧性检验,2026-08-28T18:11:26Z,57,0,raw/e09_keeper.log,150a6d92f947f4d0dd77232c1a410344221b629816520d0fdd9e0d9d39fd6b45
+e10_no_root_extract,非 root 用户取出 qemu 静态 emulator,2026-08-28T18:11:04Z,4,0,raw/e10_no_root_extract.log,638983cbe6097e700c70f5b6629b47fccd26f15bdada6bbc01f9c95819a3b10b
+e11_explicit_interp,显式解释器路径：单进程可行、嵌套 exec 断裂,2026-08-28T18:11:18Z,2,0,raw/e11_explicit_interp.log,735d472e7bf9a2e02f559b29824e1067a33a214cf57df0a482c455bacbec07e1
+e12_arm64_c_cpp,aarch64：C 与 C++20 编译并运行,2026-08-28T18:12:23Z,7,0,raw/e12_arm64_c_cpp.log,1b786b22eb03ed36da4501cd3a7fa021b069cd11babc4a40a78889225820bd54
+e13_arm64_rust,aarch64：rustc 与 cargo（含 crates.io 依赖）,2026-08-28T18:58:55Z,24,0,raw/e13_arm64_rust.log,eb875c37380bd4c0f53a10b4c6862d355b1311faa4ad87e2da38ad6454bd1a1e
+e14_arm64_manylinux,aarch64：manylinux wheel 构建与 auditwheel repair,2026-08-28T18:12:55Z,44,0,raw/e14_arm64_manylinux.log,ca9ddb9e90e50a84cbc6351437fd5b0b84f2d0921120275e284e73057223310a
+e15_arm64_bundle,aarch64：auditwheel graft 非白名单库并改写 RPATH,2026-08-28T18:13:39Z,39,0,raw/e15_arm64_bundle.log,3a1000e16eef94ad0028764060fb06a41e6e5da845b209e833951bfc76fd6297
+e16_arm64_cibuildwheel,aarch64：cibuildwheel 端到端（含容器内测试步骤）,2026-08-28T18:32:53Z,60,0,raw/e16_arm64_cibuildwheel.log,d71e4a9c7881f8dcb0525277da3f6357b0da101d54410f1d7fb6c3278728697a
+e17_loong_base,loongarch64：基础镜像、软件源与 apt 可用性,2026-08-28T18:15:17Z,40,0,raw/e17_loong_base.log,c4a64b91e72c5996b07e84943bd53a2c36924df7aaaf06a660740bcf6421e079
+e18_loong_c_cpp,loongarch64：C 与 C++20 编译并运行,2026-08-28T18:15:57Z,58,0,raw/e18_loong_c_cpp.log,eb7388ddb6c09356319ae3ad026130714c514785891007c4583f7ed7096333b6
+e19_loong_rust,loongarch64：rustc 与 cargo（含依赖）,2026-08-28T18:59:19Z,147,0,raw/e19_loong_rust.log,0de90f720461cc3450ed7911cc219bbf09dd59a0388a0b800b836983f93d3fa9
+e20_loong_manylinux,loongarch64：manylinux wheel 构建与 auditwheel repair,2026-08-28T18:19:33Z,31,0,raw/e20_loong_manylinux.log,c8272e70d0663b1d9e3c7c36df9b218ad7a7c4892f37e463d3713e8be14fb011
+e21_image_availability,各架构镜像可得性普查（manifest 探测）,2026-08-28T18:36:07Z,388,0,raw/e21_image_availability.log,c0d97c6ee5b59958e8f0e325837765cac4cb84011ee1e1a1f06cf43157a056fb
+e22_cibuildwheel_loong,cibuildwheel 的 loongarch64 支持状态（本机版本 + 上游 main）,2026-08-28T18:49:07Z,2,0,raw/e22_cibuildwheel_loong.log,d793d4522418dae1e8d3e9335cafb09f75e6d806af561d16bafe85fc9dcebdca
+e23_buildx,buildx：多架构 manifest list 与 loong64 镜像构建,2026-08-28T18:26:34Z,97,0,raw/e23_buildx.log,be32a4da431b6b27ebe31bb3fcef8211e81d19e49ca437b04774c2e5220834a0
+e24_bench,性能基准：native / aarch64 / loongarch64（各 5 次重复）,2026-08-28T18:28:11Z,196,0,raw/e24_bench.log,e50e93e012769a9dbc908690540dad8327388b75f81556b2d36d5fe57bc3b500
+e25_image_digests,本报告使用的全部镜像的 digest,2026-08-28T18:31:27Z,1,0,raw/e25_image_digests.log,ca29320805397a4e46d1b8612553d94d28f85a20d0ec67cf3cdca5084fdd9481

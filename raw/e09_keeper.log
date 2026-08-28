@@ -1,0 +1,90 @@
+########## experiment: e09_keeper
+########## title:      keeper 方案与韧性检验
+########## started_at: 2026-08-28T18:11:26Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   echo "--- 步骤 1：启动 keeper"
+#   docker rm -f xarch-binfmt >/dev/null 2>&1 || true
+#   docker run -d --name xarch-binfmt --restart always --privileged xarch-binfmt-keeper:1 >/dev/null
+#   sleep 5
+#   docker logs xarch-binfmt 2>&1
+#   echo
+#   echo "--- 步骤 2：注册指向的 interpreter 是镜像内路径（证明不依赖宿主 qemu 安装）"
+#   docker run --rm --privileged alpine:3.20 sh -c '
+#     mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc
+#     cat /proc/sys/fs/binfmt_misc/qemu-aarch64
+#     echo "---"
+#     cat /proc/sys/fs/binfmt_misc/qemu-loongarch64' 2>&1
+#   echo
+#   echo "--- 步骤 3：六个架构逐一 smoke test"
+#   for p in arm64 arm/v7 loong64 riscv64 ppc64le s390x; do
+#     case $p in loong64) img=ghcr.io/loong64/debian:trixie;; arm64) img=arm64v8/alpine:3.20;; *) img=alpine:3.20;; esac
+#     printf '%-10s ' "$p"
+#     docker run --rm --platform "linux/$p" "$img" sh -c 'uname -m' 2>&1 | tail -1
+#   done
+#   echo
+#   echo "--- 步骤 4：韧性 A —— 杀掉 keeper，注册应随引用计数归零而消失"
+#   docker update --restart=no xarch-binfmt >/dev/null && docker rm -f xarch-binfmt >/dev/null && sleep 3
+#   docker run --rm --platform linux/arm64 arm64v8/alpine:3.20 uname -m 2>&1
+#   echo
+#   echo "--- 步骤 5：韧性 B —— 重新拉起并加 --restart always，随后 docker restart"
+#   docker run -d --name xarch-binfmt --restart always --privileged xarch-binfmt-keeper:1 >/dev/null && sleep 5
+#   docker restart xarch-binfmt >/dev/null && sleep 6
+#   docker run --rm --platform linux/arm64 arm64v8/alpine:3.20 uname -m 2>&1
+#   echo
+#   echo "--- 步骤 6：韧性 C —— 重启 rootless dockerd（userns 重建），keeper 应被拉起并重注册"
+#   systemctl --user restart docker && sleep 12
+#   docker ps --filter name=xarch-binfmt --format '{{.Names}} {{.Status}}'
+#   docker logs --tail 2 xarch-binfmt 2>&1
+#   docker run --rm --platform linux/arm64 arm64v8/alpine:3.20 sh -c 'uname -m; echo NESTED_EXEC_OK' 2>&1
+#   docker run --rm --platform linux/loong64 ghcr.io/loong64/debian:trixie sh -c 'uname -m; echo NESTED_EXEC_OK' 2>&1
+########## output:
+--- 步骤 1：启动 keeper
+registered qemu-aarch64
+registered qemu-arm
+registered qemu-loongarch64
+registered qemu-ppc64le
+registered qemu-riscv64
+registered qemu-s390x
+--- active handlers: qemu-aarch64 qemu-arm qemu-loongarch64 qemu-ppc64le qemu-riscv64 qemu-s390x 
+
+--- 步骤 2：注册指向的 interpreter 是镜像内路径（证明不依赖宿主 qemu 安装）
+enabled
+interpreter /qemu/qemu-aarch64-static
+flags: OCF
+offset 0
+magic 7f454c460201010000000000000000000200b700
+mask ffffffffffffff00fffffffffffffffffeffffff
+---
+enabled
+interpreter /qemu/qemu-loongarch64-static
+flags: OCF
+offset 0
+magic 7f454c4602010100000000000000000002000201
+mask fffffffffffffffc00fffffffffffffffeffffff
+
+--- 步骤 3：六个架构逐一 smoke test
+arm64      aarch64
+arm/v7     armv7l
+loong64    loongarch64
+riscv64    riscv64
+ppc64le    ppc64le
+s390x      s390x
+
+--- 步骤 4：韧性 A —— 杀掉 keeper，注册应随引用计数归零而消失
+exec /bin/uname: exec format error
+
+--- 步骤 5：韧性 B —— 重新拉起并加 --restart always，随后 docker restart
+aarch64
+
+--- 步骤 6：韧性 C —— 重启 rootless dockerd（userns 重建），keeper 应被拉起并重注册
+xarch-binfmt Up 12 seconds
+registered qemu-s390x
+--- active handlers: qemu-aarch64 qemu-arm qemu-loongarch64 qemu-ppc64le qemu-riscv64 qemu-s390x 
+aarch64
+NESTED_EXEC_OK
+loongarch64
+NESTED_EXEC_OK
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:12:23Z
+########## duration_s: 57

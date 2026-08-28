@@ -1,0 +1,11 @@
+{
+  "body": "REPEATS=5\nbench_one() {\n  label=\"$1\"; plat=\"$2\"; img=\"$3\"\n  echo \"########## PLATFORM=$label IMAGE=$img\"\n  docker run --rm --platform \"$plat\" -v \"/home/zhangshaoang/cross-arch-container-build-study/fixtures/bench\":/bench:ro -w /tmp \"$img\" bash -c '\n    set -e\n    echo \"ARCH=$(uname -m)\"\n    echo \"GCC=$(gcc -dumpversion)\"\n    echo \"NPROC=$(nproc)\"\n    cp /bench/bench.c /bench/cpubench.c .\n    for i in $(seq 1 '\"$REPEATS\"'); do\n      S=$(date +%s%N); gcc -O2 -c bench.c -o /tmp/bench.o; E=$(date +%s%N)\n      echo \"COMPILE_MS=$(( (E-S)/1000000 ))\"\n    done\n    gcc -O2 -o /tmp/cpubench cpubench.c -lm\n    for i in $(seq 1 '\"$REPEATS\"'); do\n      S=$(date +%s%N); /tmp/cpubench >/dev/null; E=$(date +%s%N)\n      echo \"RUNTIME_MS=$(( (E-S)/1000000 ))\"\n    done\n  ' 2>&1\n  echo\n}\necho \"注：串行执行，避免相互争抢 CPU。宿主 nproc=$(nproc)\"\nbench_one native_x86_64 linux/amd64   quay.io/pypa/manylinux_2_28_x86_64\nbench_one qemu_aarch64  linux/arm64   quay.io/pypa/manylinux_2_28_aarch64\nbench_one qemu_loong64  linux/loong64 ghcr.io/loong64/manylinux_2_38_loongarch64",
+  "duration_s": 196,
+  "ended_at": "2026-08-28T18:31:27Z",
+  "exit_code": 0,
+  "id": "e24_bench",
+  "log": "raw/e24_bench.log",
+  "log_sha256": "e50e93e012769a9dbc908690540dad8327388b75f81556b2d36d5fe57bc3b500",
+  "started_at": "2026-08-28T18:28:11Z",
+  "title": "性能基准：native / aarch64 / loongarch64（各 5 次重复）"
+}

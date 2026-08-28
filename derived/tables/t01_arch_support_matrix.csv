@@ -1,0 +1,12 @@
+capability,aarch64,loongarch64,evidence
+qemu-user emulator 在 Ubuntu 24.04 包内,YES,YES,E02
+容器可运行（含嵌套 exec）,YES,YES,E05/E09
+C 编译并运行,YES,YES,E12/E18
+C++20 编译并运行,YES,YES,E12/E18
+Rust（cargo + crates.io 依赖）,YES,YES,E13/E19
+manylinux wheel + auditwheel repair,YES,YES,E14/E20
+官方 pypa manylinux 镜像,YES,NO,E21
+Docker 官方镜像多架构覆盖,YES,NO,E21/E23
+cibuildwheel 上游支持,YES,NO,E16/E22
+auditwheel 上游支持,YES,YES,E22
+buildx 构建外架构镜像,YES,YES,E23

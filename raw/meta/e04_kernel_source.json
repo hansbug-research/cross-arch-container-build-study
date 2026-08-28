@@ -1,0 +1,11 @@
+{
+  "body": "SRC=\"/home/zhangshaoang/cross-arch-container-build-study/sources/fulltext\"\necho \"--- 下载 fs/binfmt_misc.c 的多个版本（用于定位 per-userns 改动落在哪个版本）\"\nfor v in v5.18 v5.19 v6.0 v6.1 v6.2 v6.3 v6.4 v6.5 v6.6 v6.7 v6.8; do\n  f=\"$SRC/binfmt_misc_$v.c\"\n  [ -s \"$f\" ] || curl -sL --max-time 90 -o \"$f\" \"https://raw.githubusercontent.com/torvalds/linux/$v/fs/binfmt_misc.c\"\n  printf \"%-6s bytes=%-6s lines=%-5s userns_refs=%-3s sha256=%s\\n\" \"$v\" \"$(stat -c%s \"$f\")\" \"$(wc -l < \"$f\")\"     \"$(grep -c 'user_namespace\\|current_user_ns' \"$f\")\" \"$(sha256sum \"$f\" | cut -c1-64)\"\ndone\necho\necho \"--- 二分结论：per-userns 语义首次出现的版本\"\nprev=0\nfor v in v5.18 v5.19 v6.0 v6.1 v6.2 v6.3 v6.4 v6.5 v6.6 v6.7 v6.8; do\n  n=$(grep -c 'current_user_ns' \"$SRC/binfmt_misc_$v.c\")\n  if [ \"$prev\" -eq 0 ] && [ \"$n\" -gt 0 ]; then echo \"首次引入: $v\"; fi\n  prev=$n\ndone\necho\necho \"--- v6.8 中的 load_binfmt_misc()：查找语义（是否回退父 user namespace）\"\nsed -n '/^\\/\\*\\*$/,/^}/p' \"$SRC/binfmt_misc_v6.8.c\" | sed -n '/load_binfmt_misc - load the binfmt_misc/,/^}/p'\necho\necho \"--- v6.8 中 bm_fill_super() 的实例惰性分配（决定实例何时诞生）\"\nsed -n '/static int bm_fill_super/,/^}/p' \"$SRC/binfmt_misc_v6.8.c\" | grep -nE 'misc = user_ns->binfmt_misc|if \\(!misc\\)|kzalloc|smp_store_release|WARN_ON|->enabled = true'\necho\necho \"--- v6.8 中 bm_put_super()：卸载时是否释放 user_ns->binfmt_misc（决定实例寿命）\"\nsed -n '/static void bm_put_super/,/^}/p' \"$SRC/binfmt_misc_v6.8.c\"\necho\necho \"--- v6.8 中 load_misc_binary() 的失败返回码（对应容器里看到的 exec format error = ENOEXEC）\"\nsed -n '/static int load_misc_binary/,/get_binfmt_handler/p' \"$SRC/binfmt_misc_v6.8.c\" | head -16\necho\necho \"--- 本机运行内核版本（决定上述哪一版语义生效）\"\nuname -r",
+  "duration_s": 8,
+  "ended_at": "2026-08-28T18:10:25Z",
+  "exit_code": 0,
+  "id": "e04_kernel_source",
+  "log": "raw/e04_kernel_source.log",
+  "log_sha256": "ab2bce4cfff7b5da8afa7a34939e1951967e1c05086041ea03a9653325613dcb",
+  "started_at": "2026-08-28T18:10:17Z",
+  "title": "内核 fs/binfmt_misc.c 的版本二分与关键函数"
+}

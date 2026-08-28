@@ -1,0 +1,46 @@
+########## experiment: e11_explicit_interp
+########## title:      显式解释器路径：单进程可行、嵌套 exec 断裂
+########## started_at: 2026-08-28T18:11:18Z
+########## host:       Linux 6.8.0-137-generic x86_64
+########## body:
+#   QEMU="/tmp/tmp.l2THZZG07u/ext/usr/bin/qemu-aarch64-static"
+#   echo "--- 前提：本 userns 已被空实例遮蔽，binfmt 不可用（对照）"
+#   docker run --rm --platform linux/arm64 arm64v8/alpine:3.20 uname -m 2>&1
+#   echo
+#   echo "--- T1：显式把 qemu 当解释器，执行单个 aarch64 进程"
+#   docker run --rm --platform linux/arm64 -v "$QEMU":/qemu-aarch64:ro arm64v8/alpine:3.20 \
+#     /qemu-aarch64 /bin/busybox uname -m 2>&1
+#   echo
+#   echo "--- T2：同样方式启动 sh，再由 sh fork+exec 一个 aarch64 子进程"
+#   docker run --rm --platform linux/arm64 -v "$QEMU":/qemu-aarch64:ro arm64v8/alpine:3.20 \
+#     /qemu-aarch64 /bin/sh -c 'uname -m; echo REACHED_END' 2>&1
+#   echo
+#   echo "--- T3：更贴近编译的场景——让 sh 连续 exec 多个工具"
+#   docker run --rm --platform linux/arm64 -v "$QEMU":/qemu-aarch64:ro arm64v8/alpine:3.20 \
+#     /qemu-aarch64 /bin/sh -c 'for c in uname id date; do $c 2>&1 | head -1; done; echo REACHED_END' 2>&1
+#   echo
+#   echo "--- qemu 版本（execve 透传行为与版本相关，故记录）"
+#   "$QEMU" --version 2>&1 | head -1
+########## output:
+--- 前提：本 userns 已被空实例遮蔽，binfmt 不可用（对照）
+exec /bin/uname: exec format error
+
+--- T1：显式把 qemu 当解释器，执行单个 aarch64 进程
+aarch64
+
+--- T2：同样方式启动 sh，再由 sh fork+exec 一个 aarch64 子进程
+/bin/sh: uname: Exec format error
+REACHED_END
+
+--- T3：更贴近编译的场景——让 sh 连续 exec 多个工具
+Segmentation fault (core dumped)
+Segmentation fault (core dumped)
+Segmentation fault (core dumped)
+Segmentation fault (core dumped)
+REACHED_END
+
+--- qemu 版本（execve 透传行为与版本相关，故记录）
+qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+########## exit_code:  0
+########## ended_at:   2026-08-28T18:11:20Z
+########## duration_s: 2

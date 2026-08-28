@@ -1,0 +1,11 @@
+{
+  "body": "echo \"--- uname\"; uname -srvmo\necho \"--- distro\"; (lsb_release -a 2>/dev/null || cat /etc/os-release)\necho \"--- cpu\"; nproc; grep -m1 'model name' /proc/cpuinfo\necho \"--- mem(GiB)\"; awk '/MemTotal/{printf \"%.1f\\n\",$2/1048576}' /proc/meminfo\necho \"--- kernel binfmt config\"\nfor f in /boot/config-$(uname -r) /proc/config.gz; do\n  [ -r \"$f\" ] || continue\n  case \"$f\" in *.gz) zgrep -E 'BINFMT_MISC|CONFIG_USER_NS' \"$f\";; *) grep -E 'BINFMT_MISC|CONFIG_USER_NS' \"$f\";; esac\ndone\necho \"--- apparmor unprivileged userns restriction\"\nsysctl kernel.apparmor_restrict_unprivileged_userns 2>&1 || echo \"(sysctl 不存在)\"\necho \"--- docker version\"; docker version\necho \"--- docker info (节选)\"\ndocker info 2>/dev/null | grep -iE 'server version|storage driver|cgroup|rootless|docker root dir|http proxy|https proxy|no proxy|username'\necho \"--- rootless 判定\"; docker info 2>/dev/null | grep -q rootless && echo \"ROOTLESS=yes\" || echo \"ROOTLESS=no\"\necho \"--- systemd user docker unit\"; systemctl --user is-active docker; systemctl --user is-enabled docker 2>&1\necho \"--- system-level docker.service 状态（rootful 是否可用）\"; systemctl is-enabled docker.service 2>&1 || true",
+  "duration_s": 0,
+  "ended_at": "2026-08-28T18:10:17Z",
+  "exit_code": 0,
+  "id": "e01_host_env",
+  "log": "raw/e01_host_env.log",
+  "log_sha256": "1af40be46b2c6aab1bf64318f714b4db0ccd42f78c8df48ddbfb7786561e377c",
+  "started_at": "2026-08-28T18:10:17Z",
+  "title": "宿主环境指纹"
+}
